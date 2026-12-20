@@ -49,7 +49,7 @@ function PasswordInput({
         type="button"
         onClick={() => setVisible((value) => !value)}
         aria-label={visible ? "Hide password" : "Show password"}
-        className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-[#666] transition-colors hover:text-white"
+        className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-muted transition-colors hover:text-white"
       >
         {visible ? <EyeOff size={14} /> : <Eye size={14} />}
       </button>
@@ -97,8 +97,8 @@ export function SignInForm({
   return (
     <div>
       <p className="eyebrow mb-3">Welcome back</p>
-      <h1 className="h2">Sign in to Monarch</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+      <h1 className="h1">Sign in to Monarch</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         Pick up your roadmaps, bookmarks, and collections.
       </p>
 
@@ -124,7 +124,7 @@ export function SignInForm({
             >
               <Code2 size={15} /> {githubPending ? "Opening GitHub…" : "Continue with GitHub"}
             </button>
-            <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.14em] text-[#555]">
+            <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-muted">
               <span className="h-px flex-1 bg-line" /> or email{" "}
               <span className="h-px flex-1 bg-line" />
             </div>
@@ -156,7 +156,7 @@ export function SignInForm({
               </label>
               <Link
                 href="/forgot-password"
-                className="mb-1.5 text-[11px] text-muted transition-colors hover:text-white"
+                className="mb-1.5 text-xs text-muted transition-colors hover:text-white"
               >
                 Forgot?
               </Link>
@@ -176,7 +176,7 @@ export function SignInForm({
         </form>
       </div>
 
-      <p className="mt-6 text-center text-[12px] text-muted">
+      <p className="mt-6 text-center text-xs text-muted">
         New here?{" "}
         <Link
           href={`/sign-up${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -221,8 +221,8 @@ export function SignUpForm({ next }: { next: string }) {
   return (
     <div>
       <p className="eyebrow mb-3">Join Monarch</p>
-      <h1 className="h2">Create an account</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+      <h1 className="h1">Create an account</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         Free. Accounts exist to save bookmarks, collections, and progress.
       </p>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-3.5" noValidate>
@@ -274,7 +274,7 @@ export function SignUpForm({ next }: { next: string }) {
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
       </form>
-      <p className="mt-6 text-center text-[12px] text-muted">
+      <p className="mt-6 text-center text-xs text-muted">
         Already have an account?{" "}
         <Link
           href={`/sign-in${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -303,8 +303,8 @@ export function ForgotPasswordForm() {
     return (
       <div>
         <p className="eyebrow mb-3">Check your inbox</p>
-        <h1 className="h2">Reset link sent</h1>
-        <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        <h1 className="h1">Reset link sent</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           If an account exists for that address, a password reset link is on its
           way. The link expires in one hour. Check spam if it does not arrive.
         </p>
@@ -318,8 +318,8 @@ export function ForgotPasswordForm() {
   return (
     <div>
       <p className="eyebrow mb-3">Account recovery</p>
-      <h1 className="h2">Reset your password</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+      <h1 className="h1">Reset your password</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         Enter the email on your account. We will send a one-hour reset link if it
         exists.
       </p>
@@ -359,7 +359,7 @@ export function ForgotPasswordForm() {
           {isSubmitting ? "Sending…" : "Send reset link"}
         </button>
       </form>
-      <p className="mt-6 text-center text-[12px] text-muted">
+      <p className="mt-6 text-center text-xs text-muted">
         <Link href="/sign-in" className="text-white underline decoration-[#555] underline-offset-4">
           Back to sign in
         </Link>
@@ -383,8 +383,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <div>
       <p className="eyebrow mb-3">Account recovery</p>
-      <h1 className="h2">Choose a new password</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+      <h1 className="h1">Choose a new password</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         Use at least 8 characters. You will be signed in with your new password
         after this.
       </p>
