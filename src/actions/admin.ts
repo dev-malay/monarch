@@ -7,7 +7,6 @@ import { getDb } from "@/db";
 import {
   articles,
   categories,
-  companies,
   faqs,
   resourceTags,
   resources,
@@ -19,7 +18,6 @@ import { requireAdmin } from "@/lib/auth/session";
 import { parseGithubUrl, searchDocument, slugify } from "@/lib/utils";
 import {
   adminArticleSchema,
-  adminCompanySchema,
   adminFaqSchema,
   adminResourceSchema,
   adminSponsorSchema,
@@ -48,12 +46,12 @@ function favicon(url: string) {
 }
 
 async function slugTaken(
-  kind: "resource" | "article" | "company",
+  kind: "resource" | "article",
   slug: string,
   currentId?: string,
 ) {
   const db = getDb();
-  const table = kind === "resource" ? resources : kind === "article" ? articles : companies;
+  const table = kind === "resource" ? resources : articles;
   const [row] = await db
     .select({ id: table.id })
     .from(table)
@@ -375,120 +373,6 @@ export async function deleteArticleAction(formData: FormData) {
   await getDb().delete(articles).where(eq(articles.id, id));
   revalidatePath("/", "layout");
   redirect("/admin/articles?notice=Article deleted.");
-}
-
-export async function createCompanyAction(formData: FormData) {
-  await requireAdmin();
-  const parsed = adminCompanySchema.safeParse({
-    name: text(formData, "name"),
-    slug: text(formData, "slug"),
-    description: text(formData, "description"),
-    website: text(formData, "website"),
-    logoUrl: text(formData, "logoUrl"),
-    category: text(formData, "category"),
-    industry: text(formData, "industry"),
-    notes: text(formData, "notes"),
-  });
-  if (!parsed.success) {
-    fail("/admin/companies/new", parsed.error.issues[0]?.message ?? "Check the form.");
-  }
-  const slug = slugify(parsed.data.slug || parsed.data.name);
-  if (!slug) fail("/admin/companies/new", "Could not derive a URL slug.");
-  if (await slugTaken("company", slug)) {
-    fail("/admin/companies/new", "That slug is already used.");
-  }
-  try {
-    await getDb().insert(companies).values({
-      id: crypto.randomUUID(),
-      slug,
-      name: parsed.data.name,
-      description: parsed.data.description,
-      website: parsed.data.website,
-      logoUrl: parsed.data.logoUrl || favicon(parsed.data.website),
-      category: parsed.data.category,
-      industry: parsed.data.industry,
-      notes: parsed.data.notes || null,
-      published: checked(formData, "published"),
-      searchText: searchDocument(
-        parsed.data.name,
-        parsed.data.description,
-        parsed.data.industry,
-        parsed.data.notes,
-        parsed.data.category.replaceAll("_", " "),
-      ),
-    });
-  } catch (cause) {
-    console.error("createCompanyAction", cause);
-    fail("/admin/companies/new", "Could not create that company.");
-  }
-  revalidatePath("/", "layout");
-  redirect("/admin/companies?notice=Company created.");
-}
-
-export async function updateCompanyAction(id: string, formData: FormData) {
-  await requireAdmin();
-  const db = getDb();
-  const [existing] = await db
-    .select({ id: companies.id })
-    .from(companies)
-    .where(eq(companies.id, id))
-    .limit(1);
-  if (!existing) fail("/admin/companies", "Company not found.");
-  const parsed = adminCompanySchema.safeParse({
-    name: text(formData, "name"),
-    slug: text(formData, "slug"),
-    description: text(formData, "description"),
-    website: text(formData, "website"),
-    logoUrl: text(formData, "logoUrl"),
-    category: text(formData, "category"),
-    industry: text(formData, "industry"),
-    notes: text(formData, "notes"),
-  });
-  if (!parsed.success) {
-    fail(`/admin/companies/${id}`, parsed.error.issues[0]?.message ?? "Check the form.");
-  }
-  const slug = slugify(parsed.data.slug || parsed.data.name);
-  if (!slug) fail(`/admin/companies/${id}`, "Could not derive a URL slug.");
-  if (await slugTaken("company", slug, id)) {
-    fail(`/admin/companies/${id}`, "That slug is already used.");
-  }
-  try {
-    await db
-      .update(companies)
-      .set({
-        slug,
-        name: parsed.data.name,
-        description: parsed.data.description,
-        website: parsed.data.website,
-        logoUrl: parsed.data.logoUrl || favicon(parsed.data.website),
-        category: parsed.data.category,
-        industry: parsed.data.industry,
-        notes: parsed.data.notes || null,
-        published: checked(formData, "published"),
-        searchText: searchDocument(
-          parsed.data.name,
-          parsed.data.description,
-          parsed.data.industry,
-          parsed.data.notes,
-          parsed.data.category.replaceAll("_", " "),
-        ),
-      })
-      .where(eq(companies.id, id));
-  } catch (cause) {
-    console.error("updateCompanyAction", cause);
-    fail(`/admin/companies/${id}`, "Could not update that company.");
-  }
-  revalidatePath("/", "layout");
-  redirect("/admin/companies?notice=Company updated.");
-}
-
-export async function deleteCompanyAction(formData: FormData) {
-  await requireAdmin();
-  const id = text(formData, "id");
-  if (!id) redirect("/admin/companies");
-  await getDb().delete(companies).where(eq(companies.id, id));
-  revalidatePath("/", "layout");
-  redirect("/admin/companies?notice=Company deleted.");
 }
 
 export async function saveFaqAction(formData: FormData) {
