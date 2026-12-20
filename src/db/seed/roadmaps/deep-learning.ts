@@ -220,6 +220,190 @@ export const deepLearningRoadmap: SeedRoadmap = {
         },
       ],
     },
-    // __APPEND_MODULES__
+    {
+      slug: "dl-advanced",
+      title: "Optimization and Generative Modeling",
+      description:
+        "Control the optimization process, understand generative objectives, and run experiments that produce trustworthy conclusions.",
+      stage: "advanced",
+      topics: [
+        {
+          slug: "deep-learning-optimization",
+          title: "Optimizers, Schedules, and Mixed Precision",
+          introduction:
+            "The optimizer determines how a model moves through a high-dimensional loss surface, and the schedule determines how far it moves at each stage. Small choices here often matter more than architecture tweaks.",
+          explanation:
+            "## Optimizer mechanics\n\nStochastic gradient descent with momentum accumulates a velocity that smooths noisy updates. Adam maintains per-parameter estimates of the first and second moments, which adapts the step size across dimensions. AdamW decouples weight decay from the adaptive update, which is why it is the default for transformers. The beta parameters control the memory of the moment estimates, epsilon prevents division by zero, and the learning rate still needs tuning. For small batches or unstable objectives, gradient clipping caps the update norm.\n\n### Schedules and warmup\n\nA constant learning rate is a baseline, not a strategy. Cosine decay with a short linear warmup is common for transformers; step decay is common in vision; one-cycle schedules trade a higher peak rate for faster convergence. Warmup prevents large early updates from destroying randomly initialized representations. The batch size interacts with the learning rate: larger batches usually need a higher rate, but the relationship is not automatic. Run a short learning-rate sweep and inspect the loss curve rather than copying a value from another model.\n\n## Mixed precision\n\nFP16 and BF16 reduce memory traffic and use faster tensor cores. Loss scaling prevents FP16 gradients from underflowing; BF16 has enough exponent range that scaling is often unnecessary. Some operations, such as reductions and normalization, may still run in FP32 for stability. Use the framework's autocast and gradient scaler rather than casting every tensor manually, and verify that the loss matches the full-precision baseline on a small batch. Precision bugs can appear as slow divergence rather than an immediate NaN.\n\n### Memory and throughput\n\nGradient accumulation simulates a larger batch without keeping more activations, at the cost of more forward and backward passes. Activation checkpointing trades compute for memory by recomputing intermediates. Channels-last layouts and fused kernels improve convolution performance. Compilation can reduce Python overhead and fuse operations, but it changes graph behavior and should be validated. Measure throughput and peak memory before and after each optimization.\n\n## Stability checklist\n\nCheck for NaNs in the loss and gradients, monitor gradient norms, and keep a deterministic small-batch test. If training diverges, lower the learning rate, add warmup, enable clipping, or switch precision. Optimization is empirical; the best configuration is the one that reaches the target quality within the compute budget.",
+          objectives: [
+            "Explain SGD with momentum, Adam, and decoupled weight decay.",
+            "Choose warmup and decay schedules that match the architecture and batch size.",
+            "Apply mixed precision with autocast and loss scaling safely.",
+            "Use accumulation and checkpointing to fit a target batch or model into memory.",
+          ],
+          estimatedMinutes: 140,
+          exercise:
+            "Train the same model with constant learning rate, cosine decay, and one-cycle schedules. Record the best validation metric and the number of epochs to reach it, then repeat with FP16 or BF16 autocast and compare stability.",
+          project:
+            "Produce an optimization report for a fixed architecture: compare two optimizers, three learning rates, and two precision modes under a fixed compute budget. Include loss curves, gradient norms, peak memory, throughput, and a final recommendation with evidence.",
+          prerequisites: [
+            "deep-learning-training-loop",
+            "deep-learning-backpropagation",
+          ],
+          resourceSlugs: [
+            "pytorch-tutorials",
+            "deep-learning-book",
+            "dive-into-deep-learning",
+          ],
+        },
+        {
+          slug: "deep-learning-generative-models",
+          title: "Generative Models: VAEs, GANs, and Diffusion",
+          introduction:
+            "Generative modeling is the problem of learning a distribution rather than a decision boundary. Autoencoders, adversarial training, and diffusion represent three different answers, each with a distinct objective and failure mode.",
+          explanation:
+            "## Variational autoencoders\n\nAn autoencoder maps an input to a latent vector and reconstructs it. A VAE regularizes the latent distribution toward a prior, usually a standard Gaussian, by optimizing a reconstruction term and a Kullback-Leibler divergence. The reparameterization trick keeps the sampling operation differentiable. The result is a smooth latent space suitable for interpolation and generation, but reconstructions can be blurry and the balance between reconstruction and regularization controls how much information the latent carries. Posterior collapse, where the model ignores the latent variables, is a common failure.\n\n### Generative adversarial networks\n\nA GAN trains a generator to fool a discriminator that tries to distinguish real from generated samples. The adversarial objective can produce sharp images, but training is unstable: the discriminator can become too strong, the generator can collapse to a few modes, and evaluation is difficult. Architectural choices, normalization, and gradient penalties help. GANs remain useful for fast single-step generation and for domains where sample quality dominates diversity.\n\n## Diffusion models\n\nDiffusion gradually adds noise to data and trains a network to predict the noise or velocity at each step. Generation starts from noise and applies the learned reverse process. The objective is stable and likelihood-related, and the iterative sampling procedure produces high-quality samples. The cost is many network evaluations per sample, which has driven research on faster samplers, latent diffusion, and distillation. Classifier-free guidance trades diversity for prompt adherence by combining conditional and unconditional predictions.\n\n### Evaluation\n\nLikelihood is not available or meaningful for every model. Fréchet inception distance and related metrics compare feature statistics, but they are sensitive to preprocessing and can reward memorization. Evaluate sample quality, diversity, and faithfulness to conditioning, and inspect for duplication of training data. For product use, also measure latency and the cost of generation.\n\n## Choose by objective\n\nUse a VAE when a compact latent representation matters, a GAN when fast high-fidelity sampling matters, and diffusion when quality and stable training matter more than inference cost. Understand the tradeoff before picking a benchmark winner.",
+          objectives: [
+            "Explain the VAE evidence lower bound and the role of the KL term.",
+            "Describe adversarial training, mode collapse, and GAN instability.",
+            "Explain the diffusion forward and reverse processes and guidance.",
+            "Evaluate generative models on quality, diversity, memorization, and cost.",
+          ],
+          estimatedMinutes: 150,
+          exercise:
+            "Train a small VAE on a simple image dataset. Visualize reconstructions and latent interpolations, then vary the KL weight and describe the effect on reconstruction quality and latent structure.",
+          project:
+            "Implement and train a small diffusion model on a toy image dataset. Compare two sampling step counts and one guidance setting, then report sample quality, diversity, and generation time with a clear description of the tradeoffs.",
+          prerequisites: [
+            "deep-learning-convolutional-networks",
+            "deep-learning-backpropagation",
+          ],
+          resourceSlugs: [
+            "mit-6s191",
+            "deep-learning-book",
+            "dive-into-deep-learning",
+          ],
+        },
+        {
+          slug: "deep-learning-experiment-discipline",
+          title: "Experiment Discipline and Ablation",
+          introduction:
+            "Deep learning rewards careful experimentation more than clever one-off tricks. A reproducible baseline, a controlled ablation, and an honest report are what turn a promising run into knowledge the team can use.",
+          explanation:
+            "## Reproducibility first\n\nPin library versions, record the hardware and driver, set seeds, and save the full configuration with every run. Deterministic algorithms can slow training and may not be available for every operation, so document the level of determinism you actually have. Version the dataset and the preprocessing, not only the model code. A run should be reproducible from a commit, a config, and a data snapshot. Store checkpoints and evaluation artifacts alongside metrics so a result can be inspected later.\n\n### Baselines and ablations\n\nEstablish the simplest strong baseline before adding complexity. Change one variable at a time, keep the data and compute budget fixed, and evaluate on the same validation protocol. Run multiple seeds when the effect is small; a single-seed improvement can be noise. Report the mean and spread, not only the best run. An ablation should answer a specific question: does the component improve quality, reduce cost, or both? If a change does not survive a second seed or a second dataset, it is not yet a result.\n\n## Tracking and reporting\n\nLog hyperparameters, metrics, system metrics, git commit, and artifacts in an experiment tracker. Give runs human-readable names and group them by hypothesis. Plot learning curves with the same axes. When reporting, state the dataset, split, metric, compute budget, and limitations. Distinguish a measured improvement from a mechanism you believe explains it. Avoid comparing a tuned model against an untuned baseline or a longer training run against a shorter one.\n\n### Compute-aware research\n\nTime and GPU memory are part of the result. A method that improves accuracy by one point but triples training cost may not be deployable. Report throughput and peak memory. Use small-scale proxies for early exploration, then confirm the finding at the target scale. Keep a lab notebook or run log with failed experiments; negative results prevent the team from repeating them.\n\n## The payoff\n\nDiscipline makes iteration faster because you can trust the numbers. It also makes debugging possible when a result fails to reproduce. The goal is not bureaucracy; it is a short, reliable loop between a hypothesis and evidence.",
+          objectives: [
+            "Make a training run reproducible from code, config, data, and environment.",
+            "Design a controlled ablation with a fixed budget and multiple seeds.",
+            "Track experiments, artifacts, and system metrics in a shared system.",
+            "Report results with uncertainty, limitations, and compute cost.",
+          ],
+          estimatedMinutes: 120,
+          exercise:
+            "Take an existing training script and make it reproducible: externalize the config, set seeds, log the git commit and environment, and save the best checkpoint with its evaluation artifacts. Rerun it twice and compare the results.",
+          project:
+            "Run an ablation study on a model you have trained. Pick one architectural or training change, run baseline and variant across three seeds, and produce a short report with mean and spread, compute cost, and a clear conclusion about whether the change is justified.",
+          prerequisites: ["deep-learning-training-loop", "deep-learning-optimization"],
+          resourceSlugs: [
+            "full-stack-deep-learning",
+            "mlops-zoomcamp",
+            "dive-into-deep-learning",
+          ],
+        },
+      ],
+    },
+    {
+      slug: "dl-production",
+      title: "Scale, Compression, and Deployment",
+      description:
+        "Train across devices, reduce model cost without losing quality, and ship an artifact that behaves the same outside the notebook.",
+      stage: "production",
+      topics: [
+        {
+          slug: "deep-learning-distributed-training",
+          title: "Distributed Training",
+          introduction:
+            "Distributed training is how models outgrow a single device, but it is also where a correct single-GPU script becomes a system with new failure modes: communication stalls, uneven batches, and silent divergence. The techniques are powerful, but they change the debugging model as much as the compute model.",
+          explanation:
+            "## Data parallelism\n\nIn distributed data parallel training, each worker holds a full copy of the model, processes a different batch, and computes gradients. The workers all-reduce gradients so every replica applies the same update. The effective batch size is the per-worker batch times the number of workers times the accumulation steps, which usually requires adjusting the learning rate and schedule. The framework's distributed wrapper handles gradient bucketing and overlapping communication with backward computation, but the input pipeline must shard data without duplication or gaps.\n\n### Memory-saving parallelism\n\nWhen the model does not fit, sharding splits parameters, gradients, and optimizer state across devices. ZeRO stages progressively shard these tensors; fully sharded data parallel training exposes a similar idea in PyTorch. Tensor parallelism splits individual layers and requires frequent collectives; pipeline parallelism assigns layer stages and introduces bubbles that micro-batching can reduce. Activation checkpointing recomputes forward activations during backward to save memory at the cost of compute. Offloading moves tensors to CPU memory but can bottleneck on transfer bandwidth.\n\n## Performance and debugging\n\nMeasure throughput per device and scaling efficiency relative to one device. If scaling is poor, inspect communication time, data-loader stalls, and imbalance. NCCL errors often point to topology, firewall, or version mismatches. A hang may be a collective called by only some ranks, usually from a conditional that depends on rank-local data. Log the loss on each rank; divergence can come from different data, different seeds, or a bug in gradient synchronization. Validate that the effective batch and learning rate match the intended recipe.\n\n### Reproducibility\n\nRecord the world size, parallelism configuration, global batch size, and communication backend with every run. Distributed runs are expensive; a mistake in the launch configuration can waste hours. Start with a single node, then scale to multiple nodes while checking throughput and correctness at each step.\n\n## Know the limits\n\nNot every model needs distribution. A single device with a smaller model, better data, or quantization may reach the product goal sooner. Distributed training is a tool for a specific constraint, not a badge of seriousness.",
+          objectives: [
+            "Explain data-parallel gradient synchronization and effective batch size.",
+            "Compare ZeRO, FSDP, tensor, pipeline, and activation-checkpointing strategies.",
+            "Diagnose scaling inefficiency, collective hangs, and rank-local divergence.",
+            "Record the launch configuration and validate correctness at each scale.",
+          ],
+          estimatedMinutes: 160,
+          exercise:
+            "Convert a single-device training script to distributed data parallel training on two devices. Verify that the effective batch size and learning rate match the original recipe, then compare throughput and final loss.",
+          project:
+            "Train a model with distributed data parallelism on at least two GPUs. Measure scaling efficiency, profile communication and data-loading time, and produce a report that identifies the dominant bottleneck and one change that improves it.",
+          prerequisites: [
+            "deep-learning-training-loop",
+            "deep-learning-optimization",
+          ],
+          resourceSlugs: [
+            "pytorch-tutorials",
+            "deep-learning-book",
+            "full-stack-deep-learning",
+          ],
+        },
+        {
+          slug: "deep-learning-model-compression",
+          title: "Compression: Quantization, Pruning, and Distillation",
+          introduction:
+            "Compression is how a model that trains in a data center fits into a product's latency, memory, and cost budget. Every method trades some quality for some resource, and the trade must be measured on the actual task.",
+          explanation:
+            "## Quantization\n\nPost-training quantization converts weights or activations to lower precision after training. Dynamic quantization computes activation scales at runtime and is simple for CPU inference. Static quantization calibrates scales on representative data and can use integer kernels. Quantization-aware training simulates the rounding during training so the model adapts. Weight-only quantization reduces memory and helps memory-bound generation; activation quantization can improve compute throughput but is more sensitive to outliers. Per-channel scales and smaller groups improve accuracy at the cost of metadata.\n\n### Pruning and distillation\n\nUnstructured pruning removes individual weights and produces sparse tensors that may not accelerate dense hardware. Structured pruning removes channels, heads, or layers and can reduce actual compute if the hardware and compiler support the resulting shapes. Iterative pruning with fine-tuning recovers quality. Knowledge distillation trains a smaller student to match a larger teacher's logits, intermediate features, or generated outputs. Distillation can compress a model while preserving behavior on the teacher's distribution, but it does not create knowledge the teacher lacks.\n\n## Measure what matters\n\nEvaluate accuracy on the task, not only perplexity or top-1 on a generic benchmark. Check calibration, long-tail classes, long contexts, and structured outputs. Measure latency on the target hardware and batch size, because a compressed model can be slower if it lacks optimized kernels. Compare memory, throughput, startup time, and quality against the uncompressed baseline. A compression pipeline should include a regression gate that blocks a release when quality drops beyond an agreed threshold.\n\n### Order of operations\n\nEstablish a strong baseline first. Try quantization before pruning, because it is usually simpler and better supported. Distill when you need a smaller architecture, not only fewer bits. Combine methods carefully; quantization after pruning can amplify quality loss. Keep the uncompressed model and its evaluation artifacts so the comparison remains possible.\n\n## Ship with fallbacks\n\nRecord the compression method, calibration data, and target hardware with the artifact. If the compressed model fails a production check, route to the larger model rather than serving degraded output silently.",
+          objectives: [
+            "Compare post-training, dynamic, static, and quantization-aware methods.",
+            "Distinguish unstructured pruning, structured pruning, and distillation.",
+            "Evaluate compressed models on task quality, calibration, latency, and memory.",
+            "Design a compression pipeline with a quality regression gate and fallback.",
+          ],
+          estimatedMinutes: 150,
+          exercise:
+            "Apply dynamic quantization and structured pruning to a trained classifier. Measure accuracy, model size, and CPU latency for the baseline and each compressed variant, then identify which method gives the best tradeoff.",
+          project:
+            "Compress a trained model with quantization and distillation or structured pruning. Build a comparison table across quality, calibration, memory, and latency on target hardware, and add an automated check that rejects a compressed artifact if quality falls below the baseline by more than the agreed tolerance.",
+          prerequisites: [
+            "deep-learning-transfer-learning",
+            "deep-learning-optimization",
+          ],
+          resourceSlugs: [
+            "hf-llm-optimization",
+            "pytorch-tutorials",
+            "deep-learning-book",
+            "tensorrt-llm",
+          ],
+        },
+        {
+          slug: "deep-learning-deployment",
+          title: "Deployment and Model Monitoring",
+          introduction:
+            "A model is not deployed when the notebook prints a good metric. It is deployed when an artifact produces the same predictions behind an API, under load, with a rollback path and a way to detect when the world changes.",
+          explanation:
+            "## Export and validate\n\nFramework checkpoints are not portable by default. TorchScript traces or scripts a model into an intermediate representation; ONNX exports a graph that other runtimes can execute. Both require attention to dynamic batch and sequence dimensions, unsupported operators, and preprocessing that lives outside the graph. Validate the exported model against the original on a fixed set of inputs, comparing outputs within a tolerance. Include tokenizer or image preprocessing in the serving contract so training and inference cannot drift apart.\n\n### Serving patterns\n\nBatch scoring maximizes throughput for offline jobs. Online serving needs low latency, concurrency, and health checks. A simple FastAPI wrapper is enough for many models; Triton Inference Server provides dynamic batching, multiple frameworks, model repositories, and GPU scheduling for heavier workloads. Measure latency at the target batch size and concurrency, and protect the service with timeouts, input validation, and a maximum payload. Pin the model version and expose it in the response or headers for traceability.\n\n## Monitor behavior\n\nTrack request rate, latency, error rate, and resource usage. Monitor input distributions for drift, missing fields, and out-of-range values. When labels arrive later, compare live performance with the offline evaluation. Prediction distribution shifts can be an early warning even before labels are available. Log enough to reproduce a bad prediction, but redact sensitive data and set retention. A model that silently receives a new image size or a renamed category is a production incident waiting to happen.\n\n### Rollout and rollback\n\nPackage the model, preprocessing, configuration, and dependency versions as one immutable artifact. Deploy to a canary, compare quality and latency on live traffic, then ramp up. Keep the previous artifact deployable and test the rollback. For high-stakes decisions, add a human review path or a rule-based guardrail. A model is one component in a product; the surrounding checks are part of the system's quality.\n\n## Operate the lifecycle\n\nRetraining is triggered by drift, new labels, or a product change, not by a calendar alone. Version datasets and evaluations so a new model can be compared fairly. Deployment closes the loop from training to evidence.",
+          objectives: [
+            "Export a model to TorchScript or ONNX and validate numerical equivalence.",
+            "Choose batch, FastAPI, or Triton serving for a given workload.",
+            "Monitor latency, errors, input drift, and delayed label performance.",
+            "Roll out immutable artifacts with canary checks and a tested rollback.",
+          ],
+          estimatedMinutes: 150,
+          exercise:
+            "Export a trained model to ONNX with a dynamic batch dimension, run it through an ONNX runtime, and compare outputs with the original PyTorch model on one hundred inputs. Record the maximum absolute difference.",
+          project:
+            "Deploy a trained model behind an HTTP API with schema validation, versioned artifacts, latency and error metrics, and a drift check on inputs. Add a canary path for a second model version and a script that rolls back to the previous version.",
+          prerequisites: [
+            "deep-learning-model-compression",
+            "deep-learning-experiment-discipline",
+          ],
+          resourceSlugs: [
+            "pytorch-tutorials",
+            "full-stack-deep-learning",
+            "google-mlops",
+            "triton-inference-server",
+          ],
+        },
+      ],
+    },
   ],
 };

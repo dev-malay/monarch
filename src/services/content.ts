@@ -3,7 +3,6 @@ import { getDb } from "@/db";
 import {
   articles,
   categories,
-  companies,
   faqs,
   featuredCollectionResources,
   featuredCollections,
@@ -145,37 +144,6 @@ export async function getLatestArticles(limit = 3, kind?: ArticleKind) {
   return result.items;
 }
 
-export async function listCompanies(options: { category?: string; q?: string } = {}) {
-  const db = getDb();
-  const conditions = [eq(companies.published, true)];
-  if (options.category) conditions.push(eq(companies.category, options.category as never));
-  if (options.q?.trim()) {
-    const like = `%${options.q.trim().replaceAll("%", "").replaceAll("_", "")}%`;
-    conditions.push(
-      or(
-        ilike(companies.name, like),
-        ilike(companies.description, like),
-        ilike(companies.industry, like),
-        ilike(companies.notes, like),
-      )!,
-    );
-  }
-  return db
-    .select()
-    .from(companies)
-    .where(and(...conditions))
-    .orderBy(asc(companies.name));
-}
-
-export async function getCompanyCountsByCategory() {
-  const db = getDb();
-  return db
-    .select({ category: companies.category, count: sql<number>`count(*)::int` })
-    .from(companies)
-    .where(eq(companies.published, true))
-    .groupBy(companies.category);
-}
-
 export async function getPublishedFaqs() {
   const db = getDb();
   return db
@@ -310,6 +278,15 @@ export async function getArchivedTestimonials() {
     .select()
     .from(testimonials)
     .where(eq(testimonials.published, false))
+    .orderBy(desc(testimonials.createdAt));
+}
+
+export async function getUserTestimonials(userId: string) {
+  const db = getDb();
+  return db
+    .select()
+    .from(testimonials)
+    .where(eq(testimonials.userId, userId))
     .orderBy(desc(testimonials.createdAt));
 }
 

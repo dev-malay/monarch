@@ -1,9 +1,8 @@
-import { eq } from "drizzle-orm";
-import { createDatabaseClient } from "@/db";
+import { eq, inArray } from "drizzle-orm";
+import { createDatabaseClient, type Database } from "@/db";
 import {
   articles,
   categories,
-  companies,
   faqs,
   featuredCollectionResources,
   featuredCollections,
@@ -17,154 +16,34 @@ import {
   topics,
 } from "@/db/schema";
 import { searchDocument, slugify } from "@/lib/utils";
+import { validateSeedContent } from "./validate";
 import { seedCategories } from "./categories";
 import { seedResources } from "./resources";
 import { seedRoadmaps } from "./roadmaps";
-import { seedCompanies } from "./companies";
 import { seedArticles } from "./articles";
 import { seedFaqs } from "./faqs";
 import { seedCollections } from "./collections";
+
+/** Retired seed entries removed from active catalogues. */
+const REMOVED_ROADMAP_SLUGS = ["data-science"];
+const REMOVED_RESOURCE_SLUGS = ["ai-for-everyone"];
 
 function id(prefix: string, slug: string) {
   return `${prefix}_${slug}`;
 }
 
-function domainOrigin(url: string) {
-  try {
-    return new URL(url).origin;
-  } catch {
-    return undefined;
-  }
-}
-
-function favicon(url: string) {
-  const origin = domainOrigin(url);
-  if (!origin) return undefined;
-  const host = new URL(origin).hostname;
-  return `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
-}
-
 /**
- * Static integrity checks over all seed modules. Kept independent of the
- * database so it can run in unit tests and fail fast during seeding.
+ * Idempotently writes all authoritative seed content. Accepts an existing
+ * database so integration tests can seed an isolated PGlite instance.
  */
-export function validateSeedContent() {
-  const errors: string[] = [];
-  const resourceSlugs = new Set<string>();
-  const categorySlugs = new Set(seedCategories.map((category) => category.slug));
-
-  for (const resource of seedResources) {
-    if (resourceSlugs.has(resource.slug)) {
-      errors.push(`Duplicate resource slug: ${resource.slug}`);
-    }
-    resourceSlugs.add(resource.slug);
-    if (!categorySlugs.has(resource.category)) {
-      errors.push(`Resource ${resource.slug} references unknown category ${resource.category}`);
-    }
-    if (!/^https?:\/\//.test(resource.url)) {
-      errors.push(`Resource ${resource.slug} has a non-http URL`);
-    }
-  }
-
-  const roadmapSlugs = new Set<string>();
-  const topicSlugs = new Set<string>();
-
-  for (const roadmap of seedRoadmaps) {
-    if (roadmapSlugs.has(roadmap.slug)) {
-      errors.push(`Duplicate roadmap slug: ${roadmap.slug}`);
-    }
-    roadmapSlugs.add(roadmap.slug);
-
-    const moduleSlugs = new Set<string>();
-    const roadmapTopicSlugs = new Set<string>();
-
-    for (const module of roadmap.modules) {
-      if (moduleSlugs.has(module.slug)) {
-        errors.push(`Duplicate module slug in ${roadmap.slug}: ${module.slug}`);
-      }
-      moduleSlugs.add(module.slug);
-
-      for (const topic of module.topics) {
-        if (topicSlugs.has(topic.slug)) {
-          errors.push(`Duplicate topic slug across roadmaps: ${topic.slug}`);
-        }
-        topicSlugs.add(topic.slug);
-        roadmapTopicSlugs.add(topic.slug);
-
-        if (topic.resourceSlugs.length === 0) {
-          errors.push(`Topic ${topic.slug} has no resources`);
-        }
-        for (const resourceSlug of topic.resourceSlugs) {
-          if (!resourceSlugs.has(resourceSlug)) {
-            errors.push(`Topic ${topic.slug} references missing resource ${resourceSlug}`);
-          }
-        }
-        if (topic.estimatedMinutes < 10) {
-          errors.push(`Topic ${topic.slug} has an implausible duration`);
-        }
-      }
-    }
-
-    for (const module of roadmap.modules) {
-      for (const topic of module.topics) {
-        for (const prerequisite of topic.prerequisites ?? []) {
-          if (!roadmapTopicSlugs.has(prerequisite)) {
-            errors.push(
-              `Topic ${topic.slug} has prerequisite ${prerequisite} outside its roadmap`,
-            );
-          }
-          if (prerequisite === topic.slug) {
-            errors.push(`Topic ${topic.slug} lists itself as a prerequisite`);
-          }
-        }
-      }
-    }
-  }
-
-  const companySlugs = new Set<string>();
-  for (const company of seedCompanies) {
-    if (companySlugs.has(company.slug)) {
-      errors.push(`Duplicate company slug: ${company.slug}`);
-    }
-    companySlugs.add(company.slug);
-    if (!/^https?:\/\//.test(company.website)) {
-      errors.push(`Company ${company.slug} has a non-http website`);
-    }
-  }
-
-  const articleSlugs = new Set<string>();
-  for (const article of seedArticles) {
-    if (articleSlugs.has(article.slug)) {
-      errors.push(`Duplicate article slug: ${article.slug}`);
-    }
-    articleSlugs.add(article.slug);
-  }
-
-  const collectionSlugs = new Set<string>();
-  for (const collection of seedCollections) {
-    if (collectionSlugs.has(collection.slug)) {
-      errors.push(`Duplicate collection slug: ${collection.slug}`);
-    }
-    collectionSlugs.add(collection.slug);
-    for (const resourceSlug of collection.resourceSlugs) {
-      if (!resourceSlugs.has(resourceSlug)) {
-        errors.push(`Collection ${collection.slug} references missing resource ${resourceSlug}`);
-      }
-    }
-  }
-
-  return errors;
-}
-
-async function seed() {
+export async function seedDatabase(existingDb?: Database) {
   const errors = validateSeedContent();
   if (errors.length > 0) {
-    console.error("Seed content validation failed:");
-    for (const error of errors) console.error(`  - ${error}`);
-    process.exit(1);
+    throw new Error(`Seed content validation failed:\n${errors.join("\n")}`);
   }
 
-  const { db, close } = await createDatabaseClient();
+  const client = existingDb ? null : await createDatabaseClient();
+  const db = existingDb ?? client!.db;
   const now = new Date();
 
   try {
@@ -454,8 +333,8 @@ async function seed() {
       }
 
       // Prerequisites are written after all topics in the roadmap exist.
-      for (const module of roadmap.modules) {
-        for (const topic of module.topics) {
+      for (const mod of roadmap.modules) {
+        for (const topic of mod.topics) {
           const topicId = id("topic", topic.slug);
           await db
             .delete(topicPrerequisites)
@@ -471,35 +350,6 @@ async function seed() {
           }
         }
       }
-    }
-
-    console.log(`Seeding ${seedCompanies.length} companies…`);
-    for (const company of seedCompanies) {
-      const values = {
-        slug: company.slug,
-        name: company.name,
-        description: company.description,
-        website: company.website,
-        logoUrl: company.logoUrl ?? favicon(company.website) ?? null,
-        category: company.category,
-        industry: company.industry,
-        notes: company.notes ?? null,
-        published: true,
-        searchText: searchDocument(
-          company.name,
-          company.description,
-          company.industry,
-          company.notes,
-          company.category.replaceAll("_", " "),
-        ),
-      };
-      await db
-        .insert(companies)
-        .values({ id: id("company", company.slug), ...values })
-        .onConflictDoUpdate({
-          target: companies.id,
-          set: values,
-        });
     }
 
     console.log(`Seeding ${seedArticles.length} articles…`);
@@ -598,13 +448,34 @@ async function seed() {
       }
     }
 
+    // Remove retired catalogue entries from databases seeded by earlier
+    // versions so re-seeding converges to the current source of truth.
+    console.log("Cleaning up retired catalogue entries…");
+    const removedRoadmaps = await db
+      .delete(roadmaps)
+      .where(inArray(roadmaps.slug, REMOVED_ROADMAP_SLUGS))
+      .returning({ slug: roadmaps.slug });
+    const removedResources = await db
+      .delete(resources)
+      .where(inArray(resources.slug, REMOVED_RESOURCE_SLUGS))
+      .returning({ slug: resources.slug });
+    const removed = [
+      ...removedRoadmaps.map((row) => `roadmap:${row.slug}`),
+      ...removedResources.map((row) => `resource:${row.slug}`),
+    ];
+    if (removed.length > 0) {
+      console.log(`Removed retired entries: ${removed.join(", ")}`);
+    }
+
     console.log("Seed complete.");
   } finally {
-    await close();
+    if (client) await client.close();
   }
 }
 
-seed().catch((error: unknown) => {
-  console.error(error);
-  process.exit(1);
-});
+if (import.meta.main) {
+  seedDatabase().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

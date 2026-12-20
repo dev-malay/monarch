@@ -6,7 +6,6 @@ import { llmEngineerRoadmap } from "./llm-engineer";
 import { aiAgentEngineerRoadmap } from "./ai-agent-engineer";
 import { aiInfrastructureEngineerRoadmap } from "./ai-infrastructure-engineer";
 import { deepLearningRoadmap } from "./deep-learning";
-import { dataScienceRoadmap } from "./data-science";
 
 export const seedRoadmaps: SeedRoadmap[] = [
   aiEngineerRoadmap,
@@ -16,5 +15,4 @@ export const seedRoadmaps: SeedRoadmap[] = [
   aiAgentEngineerRoadmap,
   aiInfrastructureEngineerRoadmap,
   deepLearningRoadmap,
-  dataScienceRoadmap,
 ];

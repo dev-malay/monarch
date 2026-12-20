@@ -4,7 +4,6 @@ import {
   articles,
   bookmarks,
   categories,
-  companies,
   resourceTags,
   resources,
   roadmapModules,
@@ -23,6 +22,7 @@ export type ResourceFilters = {
   type?: string;
   difficulty?: string;
   language?: "en" | "hi" | "all";
+  githubLanguage?: string;
   sort?: ResourceSort;
   page?: number;
   perPage?: number;
@@ -98,6 +98,9 @@ export async function listResources(
   }
   if (filters.language && filters.language !== "all") {
     conditions.push(eq(resources.language, filters.language));
+  }
+  if (filters.githubLanguage) {
+    conditions.push(eq(resources.githubLanguage, filters.githubLanguage));
   }
   if (filters.q?.trim()) {
     const like = `%${filters.q.trim().replaceAll("%", "").replaceAll("_", "")}%`;
@@ -200,7 +203,7 @@ export async function getResourceBySlug(
         roadmapSlug: roadmaps.slug,
       })
       .from(topicResources)
-      .innerJoin(topics, eq(topicResources.resourceId, topics.id))
+      .innerJoin(topics, eq(topicResources.topicId, topics.id))
       .innerJoin(roadmapModules, eq(topics.moduleId, roadmapModules.id))
       .innerJoin(roadmaps, eq(roadmapModules.roadmapId, roadmaps.id))
       .where(eq(topicResources.resourceId, row.resource.id))
@@ -283,6 +286,18 @@ export async function getCategoriesWithCounts() {
     .orderBy(asc(categories.sortOrder));
 }
 
+export async function getGithubLanguages() {
+  const db = getDb();
+  const rows = await db
+    .selectDistinct({ language: resources.githubLanguage })
+    .from(resources)
+    .where(and(eq(resources.published, true), eq(resources.type, "github")));
+  return rows
+    .map((row) => row.language)
+    .filter((language): language is string => Boolean(language))
+    .sort((a, b) => a.localeCompare(b));
+}
+
 export async function getFeaturedResources(limit = 8) {
   const db = getDb();
   const items = await db
@@ -313,7 +328,6 @@ export async function getResourceCounts() {
     roadmapRows,
     topicRows,
     articleRows,
-    companyRows,
   ] = await Promise.all([
     db
       .select({ type: resources.type, count: sql<number>`count(*)::int` })
@@ -330,10 +344,6 @@ export async function getResourceCounts() {
       .select({ count: sql<number>`count(*)::int` })
       .from(articles)
       .where(eq(articles.published, true)),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(companies)
-      .where(eq(companies.published, true)),
   ]);
 
   const byType = Object.fromEntries(
@@ -348,7 +358,6 @@ export async function getResourceCounts() {
     videos: byType.youtube ?? 0,
     courses: byType.course ?? 0,
     papers: byType.research_paper ?? 0,
-    companies: companyRows[0]?.count ?? 0,
     articles: articleRows[0]?.count ?? 0,
     byType,
   };

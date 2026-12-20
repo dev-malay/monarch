@@ -1,3 +1,5 @@
+export { formatDate } from "./utils";
+
 const numberFormatter = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 const compactFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
@@ -78,19 +80,6 @@ const stageLabels: Record<string, string> = {
 
 export function stageLabel(value: string) {
   return stageLabels[value] ?? value;
-}
-
-const companyCategoryLabels: Record<string, string> = {
-  foundation_models: "Foundation models",
-  infrastructure: "AI infrastructure",
-  developer_tools: "Developer tools",
-  agent_platforms: "Agent platforms",
-  applications: "AI applications",
-  research: "Research",
-};
-
-export function companyCategoryLabel(value: string) {
-  return companyCategoryLabels[value] ?? value;
 }
 
 const articleKindLabels: Record<string, string> = {

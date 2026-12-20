@@ -25,7 +25,6 @@ const TABLES = [
   "resources",
   "tags",
   "categories",
-  "companies",
   "articles",
   "faqs",
   "testimonials",
@@ -35,7 +34,8 @@ const TABLES = [
 async function reset() {
   const { db, close } = await createDatabaseClient();
   try {
-    await db.execute(sql.raw(`TRUNCATE TABLE ${TABLES.join(", ")} CASCADE;`));
+    const tableList = TABLES.map((table) => `"${table}"`).join(", ");
+    await db.execute(sql.raw(`TRUNCATE TABLE ${tableList} CASCADE;`));
     console.log("All Monarch data removed. Run `bun run db:setup` to reseed.");
   } finally {
     await close();

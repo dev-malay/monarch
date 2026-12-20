@@ -515,6 +515,120 @@ Offline evaluation tells you whether a change is safe before release. Online sig
       ],
     },
     {
+      slug: "advanced-ai-systems",
+      title: "Advanced AI Systems",
+      description:
+        "Improve retrieval quality, choose models deliberately, and design routing and fallback strategies for serious workloads.",
+      stage: "advanced",
+      topics: [
+        {
+          slug: "ai-engineer-advanced-retrieval",
+          title: "Advanced Retrieval: Hybrid Search and Reranking",
+          introduction:
+            "A first RAG pipeline embeds documents and takes the nearest neighbours. Production retrieval is harder: exact identifiers, rare terms, freshness, and long documents all expose the limits of pure vector search. This topic builds a retrieval stack that combines signals and measures each change.",
+          explanation: `## Why single-signal retrieval fails
+
+Dense embeddings capture meaning, but they can miss exact names, error codes, product SKUs, and rare acronyms. Keyword search such as BM25 handles those cases well and remains a strong baseline. Hybrid retrieval runs both and fuses the ranked lists, for example with reciprocal rank fusion. That reduces the chance that one method's blind spot becomes the system's blind spot.
+
+Chunking is another design decision. Fixed-size chunks are simple but split arguments and tables. Structure-aware chunks preserve headings, code blocks, and table rows. Small chunks improve precise matching but lose context; parent-document retrieval uses small chunks for search and returns a larger surrounding passage for generation.
+
+## Reranking
+
+A retriever optimizes recall over a large corpus. A cross-encoder reranker can then score the top 50 or 100 candidates against the query with much higher precision. Reranking costs latency, so measure the quality gain and set a candidate budget.
+
+### Evaluation
+
+- Build a labelled set of queries with known relevant passages.
+- Track recall@k, mean reciprocal rank, and answer groundedness separately.
+- Slice by query type: identifiers, conceptual questions, multi-hop, and recent information.
+- Compare hybrid, dense, keyword, and reranked variants on the same set.
+- Log retrieval scores and document IDs in production traces for debugging.
+
+## Freshness and permissions
+
+Indexing is a pipeline, not a one-time upload. Handle updates, deletions, and re-embeds when the embedding model changes. Apply document-level access control before retrieval, never after generation. If a user cannot read a document, it must not appear in the context window at all.
+
+## When to stop
+
+More retrieval machinery is not automatically better. If a smaller corpus or a direct database lookup answers the question, use it. Retrieval quality should be justified by evaluation data and user outcomes, not by architectural fashion.`,
+          objectives: [
+            "Explain the complementary failure modes of dense and keyword retrieval.",
+            "Build a hybrid retriever with rank fusion and a cross-encoder reranker.",
+            "Choose chunking and parent-document strategies based on document structure.",
+            "Evaluate retrieval and generation quality separately with labelled queries.",
+            "Enforce document permissions and freshness in the indexing pipeline.",
+          ],
+          estimatedMinutes: 150,
+          exercise:
+            "Take a document corpus and twenty real questions. Compare dense-only retrieval against hybrid search, then rerank the top candidates. Report recall@5, MRR, and latency for each configuration and identify two queries where the methods disagree.",
+          project:
+            "Build a retrieval evaluation harness for a product knowledge base. Include hybrid search, reranking, incremental indexing, permission filtering, and a report that shows quality and latency by query slice.",
+          resourceSlugs: [
+            "anthropic-contextual-retrieval",
+            "rag-techniques",
+            "pinecone-vector-database",
+            "pgvector",
+          ],
+        },
+        {
+          slug: "ai-engineer-model-selection-and-routing",
+          title: "Model Selection and Routing",
+          introduction:
+            "There is no single best model. Quality, latency, price, context length, tool support, and data policy make selection a product decision. This topic shows how to evaluate candidates and route requests across models without creating an unmaintainable system.",
+          explanation: `## Define the decision before comparing models
+
+Start with the task contract: acceptable quality, p95 latency, cost per successful task, context size, structured-output reliability, and data residency. A benchmark leaderboard is useful context, but your workload determines the answer. Evaluate on your own representative inputs with your actual prompts and tools.
+
+Run a small bake-off across three to five candidates. Use deterministic checks for format and citations, a calibrated judge or human review for quality, and a cost model that includes retries. Record model versions, because providers change behaviour behind aliases.
+
+## Routing strategies
+
+Routing sends each request to a model chosen by rules or a classifier. Common strategies:
+
+- Route by task type: a small model for classification, a larger one for synthesis.
+- Route by difficulty: start cheap, escalate when a confidence or validation check fails.
+- Route by tenant or plan: enforce data and cost constraints explicitly.
+- Route by availability: fail over to a secondary provider during an outage.
+
+A router adds a failure surface. Log the routing decision, the reason, and the outcome. Give operators a way to pin or disable routes during an incident.
+
+## Fallbacks and degradation
+
+Fallbacks should be deliberate. A schema-invalid response can be retried with a stricter prompt; a timeout can move to a faster model; an outage can return a cached or reduced answer. Never silently degrade quality without telling the user when the difference matters.
+
+### Operational checklist
+
+- Pin model versions for evaluation and roll out upgrades as changes.
+- Track quality, latency, and cost per route, not only globally.
+- Cap retries and total spend per request.
+- Test provider failover regularly.
+- Document data-processing terms for every provider in use.
+
+## Build less when possible
+
+Providers already offer prompt caching, batch APIs, and structured outputs. Use those primitives before building custom orchestration. The best model strategy is usually a small, evaluated set of routes with clear ownership, not a universal abstraction over every provider.`,
+          objectives: [
+            "Turn product requirements into measurable model-selection criteria.",
+            "Run a representative bake-off with quality, latency, and cost metrics.",
+            "Design rule-based or difficulty-based routing with observable decisions.",
+            "Implement bounded fallbacks and communicate intentional degradation.",
+            "Pin model versions and manage upgrades as evaluated changes.",
+          ],
+          estimatedMinutes: 120,
+          exercise:
+            "Evaluate three models on the same twenty-task workload. Measure format validity, quality, p95 latency, and cost per successful task. Design a two-route strategy and calculate its blended cost and quality against the single-model baseline.",
+          project:
+            "Build a model gateway for one application with version pinning, per-route budgets, schema validation, fallback behaviour, and a dashboard that compares quality, latency, and cost by route.",
+          resourceSlugs: [
+            "lmarena",
+            "helm",
+            "openai-evals",
+            "openai-cookbook",
+          ],
+        },
+      ],
+    },
+    {
       slug: "production-ai",
       title: "Production AI",
       description:

@@ -4,12 +4,12 @@ export const seedFaqs: SeedFaq[] = [
   {
     question: "What is Monarch?",
     answer:
-      "Monarch is a curated learning and discovery platform for AI engineering. It combines structured roadmaps, a library of documentation and courses, GitHub projects, video recommendations, company profiles, and original field notes so you can move from concepts to working systems without assembling a curriculum from scratch.",
+      "Monarch is a curated learning and discovery platform for AI engineering. It combines structured roadmaps, a library of documentation and courses, GitHub projects, video recommendations, and original field notes so you can move from concepts to working systems without assembling a curriculum from scratch.",
   },
   {
     question: "Is Monarch free to use?",
     answer:
-      "Yes. Reading roadmaps, browsing the library, and accessing field notes and company profiles does not require payment. There is no paid tier or locked lesson in the current product.",
+      "Yes. Reading roadmaps, browsing the library, and accessing field notes, repositories, and videos does not require payment. There is no paid tier or locked lesson in the current product.",
   },
   {
     question: "Do I need an account?",

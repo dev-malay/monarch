@@ -10,7 +10,6 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   articleKindEnum,
-  companyCategoryEnum,
   difficultyEnum,
   resourceLanguageEnum,
   resourceTypeEnum,
@@ -210,33 +209,6 @@ export const topicResources = pgTable(
   },
   (table) => [
     uniqueIndex("topic_resources_unique").on(table.topicId, table.resourceId),
-  ],
-);
-
-export const companies = pgTable(
-  "companies",
-  {
-    id: text("id").primaryKey(),
-    slug: text("slug").notNull().unique(),
-    name: text("name").notNull(),
-    description: text("description").notNull(),
-    website: text("website").notNull(),
-    logoUrl: text("logo_url"),
-    category: companyCategoryEnum("category").notNull(),
-    industry: text("industry").notNull(),
-    notes: text("notes"),
-    published: boolean("published").default(true).notNull(),
-    searchText: text("search_text").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    index("companies_category_idx").on(table.category),
-    index("companies_search_idx").using(
-      "gin",
-      sql`to_tsvector('english', ${table.searchText})`,
-    ),
   ],
 );
 

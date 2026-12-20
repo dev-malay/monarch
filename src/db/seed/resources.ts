@@ -35,20 +35,6 @@ export type SeedResource = {
 export const seedResources: SeedResource[] = [
   // AI Fundamentals
   {
-    slug: "ai-for-everyone",
-    title: "AI for Everyone",
-    description:
-      "Andrew Ng's non-technical introduction to what AI can and cannot do, how projects are scoped, and how organizations adopt it.",
-    url: "https://www.coursera.org/learn/ai-for-everyone",
-    source: "DeepLearning.AI",
-    type: "course",
-    category: "ai-fundamentals",
-    difficulty: "beginner",
-    featured: true,
-    creator: "Andrew Ng",
-    tags: ["ai", "strategy", "fundamentals", "course"],
-  },
-  {
     slug: "elements-of-ai",
     title: "Elements of AI",
     description:

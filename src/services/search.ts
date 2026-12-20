@@ -2,7 +2,6 @@ import { and, desc, eq, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   articles,
-  companies,
   resources,
   roadmapModules,
   roadmaps,
@@ -15,7 +14,6 @@ export type SearchGroup =
   | "modules"
   | "topics"
   | "resources"
-  | "companies"
   | "articles";
 
 function likePattern(query: string) {
@@ -60,13 +58,6 @@ export async function unifiedSearch(
       url: string;
       source: string | null;
     }>,
-    companies: [] as Array<{
-      id: string;
-      slug: string;
-      name: string;
-      description: string;
-      logoUrl: string | null;
-    }>,
     articles: [] as Array<{
       id: string;
       slug: string;
@@ -91,7 +82,7 @@ export async function unifiedSearch(
     ),
   );
 
-  const [roadmapHits, moduleHits, topicHits, resourceHits, companyHits, articleHits] =
+  const [roadmapHits, moduleHits, topicHits, resourceHits, articleHits] =
     await Promise.all([
       db
         .select({
@@ -165,25 +156,6 @@ export async function unifiedSearch(
         .limit(12),
       db
         .select({
-          id: companies.id,
-          slug: companies.slug,
-          name: companies.name,
-          description: companies.description,
-          logoUrl: companies.logoUrl,
-        })
-        .from(companies)
-        .where(
-          and(
-            eq(companies.published, true),
-            or(
-              sql`to_tsvector('english', ${companies.searchText}) @@ ${ts}`,
-              sql`${companies.name} ilike ${like}`,
-            ),
-          ),
-        )
-        .limit(6),
-      db
-        .select({
           id: articles.id,
           slug: articles.slug,
           title: articles.title,
@@ -209,14 +181,12 @@ export async function unifiedSearch(
     modules: moduleHits,
     topics: topicHits,
     resources: resourceHits,
-    companies: companyHits,
     articles: articleHits,
     total:
       roadmapHits.length +
       moduleHits.length +
       topicHits.length +
       resourceHits.length +
-      companyHits.length +
       articleHits.length,
   };
 }
@@ -225,6 +195,9 @@ export async function recordSearch(userId: string, query: string) {
   const db = getDb();
   const trimmed = query.trim().slice(0, 120);
   if (!trimmed) return;
+  await db.delete(searchHistory).where(
+    and(eq(searchHistory.userId, userId), eq(searchHistory.query, trimmed)),
+  );
   await db.insert(searchHistory).values({
     id: crypto.randomUUID(),
     userId,

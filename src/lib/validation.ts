@@ -1,10 +1,5 @@
 import { z } from "zod";
 
-const trimmed = (schema: z.ZodString) => z.preprocess(
-  (value) => (typeof value === "string" ? value.trim() : value),
-  schema,
-);
-
 export const signInSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(128),
@@ -25,7 +20,9 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
-const usernameSchema = trimmed(z)
+const usernameSchema = z
+  .string()
+  .trim()
   .min(3)
   .max(32)
   .regex(/^[a-z0-9_]+$/i, "Use letters, numbers, and underscores");
@@ -123,31 +120,6 @@ export const adminArticleSchema = z.object({
   published: z.boolean().optional(),
 });
 
-export const adminCompanySchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  slug: z
-    .string()
-    .trim()
-    .max(120)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase URL slug")
-    .optional()
-    .or(z.literal("")),
-  description: z.string().trim().min(12).max(600),
-  website: z.string().url(),
-  logoUrl: z.string().url().optional().or(z.literal("")),
-  category: z.enum([
-    "foundation_models",
-    "infrastructure",
-    "developer_tools",
-    "agent_platforms",
-    "applications",
-    "research",
-  ]),
-  industry: z.string().trim().min(2).max(120),
-  notes: z.string().trim().max(600).optional(),
-  published: z.boolean().optional(),
-});
-
 export const adminFaqSchema = z.object({
   question: z.string().trim().min(6).max(240),
   answer: z.string().trim().min(12).max(1200),
@@ -178,6 +150,5 @@ export const requiredString = (max = 160) =>
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type AdminResourceInput = z.infer<typeof adminResourceSchema>;
 export type AdminArticleInput = z.infer<typeof adminArticleSchema>;
-export type AdminCompanyInput = z.infer<typeof adminCompanySchema>;
 export type AdminFaqInput = z.infer<typeof adminFaqSchema>;
 export type AdminSponsorInput = z.infer<typeof adminSponsorSchema>;

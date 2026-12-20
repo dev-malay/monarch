@@ -44,12 +44,3 @@ export const articleKindEnum = pgEnum("article_kind", [
   "student",
   "guide",
 ]);
-
-export const companyCategoryEnum = pgEnum("company_category", [
-  "foundation_models",
-  "infrastructure",
-  "developer_tools",
-  "agent_platforms",
-  "applications",
-  "research",
-]);

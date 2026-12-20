@@ -48,6 +48,66 @@ export async function getRoadmapProgress(userId: string, roadmapId: string) {
   };
 }
 
+export type RoadmapProgressSummary = {
+  completed: number;
+  total: number;
+  percent: number;
+};
+
+/**
+ * Returns progress for every roadmap the user has started, keyed by roadmap
+ * slug. Used on cards and grouped listings without one query per roadmap.
+ */
+export async function getRoadmapProgressMap(
+  userId: string,
+  roadmapsToCheck: ReadonlyArray<{
+    id: string;
+    slug: string;
+    topicCount: number;
+  }>,
+): Promise<Map<string, RoadmapProgressSummary>> {
+  const db = getDb();
+  const [completedRows, startedRows] = await Promise.all([
+    db
+      .select({
+        roadmapId: roadmapModules.roadmapId,
+        completed: sql<number>`count(*)::int`,
+      })
+      .from(userTopicProgress)
+      .innerJoin(topics, eq(userTopicProgress.topicId, topics.id))
+      .innerJoin(roadmapModules, eq(topics.moduleId, roadmapModules.id))
+      .where(
+        and(
+          eq(userTopicProgress.userId, userId),
+          eq(userTopicProgress.completed, true),
+        ),
+      )
+      .groupBy(roadmapModules.roadmapId),
+    db
+      .select({ roadmapId: userRoadmapProgress.roadmapId })
+      .from(userRoadmapProgress)
+      .where(eq(userRoadmapProgress.userId, userId)),
+  ]);
+
+  const completedByRoadmap = new Map(
+    completedRows.map((row) => [row.roadmapId, row.completed]),
+  );
+  const started = new Set(startedRows.map((row) => row.roadmapId));
+  const progressBySlug = new Map<string, RoadmapProgressSummary>();
+
+  for (const roadmap of roadmapsToCheck) {
+    const completed = completedByRoadmap.get(roadmap.id) ?? 0;
+    if (!started.has(roadmap.id) && completed === 0) continue;
+    progressBySlug.set(roadmap.slug, {
+      completed,
+      total: roadmap.topicCount,
+      percent: completionPercent(completed, roadmap.topicCount),
+    });
+  }
+
+  return progressBySlug;
+}
+
 export async function getModuleProgress(
   userId: string,
   moduleId: string,
@@ -172,13 +232,13 @@ export type DashboardRoadmap = {
   id: string;
   slug: string;
   title: string;
-  difficulty: string;
+  difficulty: "beginner" | "intermediate" | "advanced";
   completed: number;
   total: number;
   percent: number;
   lastActivity: Date;
-  lastTopic: { slug: string; title: string } | null;
-  continueTopic: { slug: string; title: string } | null;
+  lastTopic: { id: string; slug: string; title: string } | null;
+  continueTopic: { id: string; slug: string; title: string } | null;
 };
 
 export async function getDashboardData(userId: string) {
@@ -380,6 +440,7 @@ export async function getProfileByUsername(username: string) {
         slug: topics.slug,
         completedAt: userTopicProgress.completedAt,
         roadmapTitle: roadmaps.title,
+        roadmapSlug: roadmaps.slug,
       })
       .from(userTopicProgress)
       .innerJoin(topics, eq(userTopicProgress.topicId, topics.id))

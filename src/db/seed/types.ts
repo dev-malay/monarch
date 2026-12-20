@@ -6,13 +6,6 @@ export type SeedStage =
   | "advanced"
   | "production";
 export type SeedArticleKind = "editorial" | "comparison" | "student" | "guide";
-export type SeedCompanyCategory =
-  | "foundation_models"
-  | "infrastructure"
-  | "developer_tools"
-  | "agent_platforms"
-  | "applications"
-  | "research";
 
 export type SeedTopic = {
   /** Globally unique slug, prefixed with the roadmap family. */
@@ -48,17 +41,6 @@ export type SeedRoadmap = {
   difficulty: SeedDifficulty;
   estimatedDuration: string;
   modules: SeedModule[];
-};
-
-export type SeedCompany = {
-  slug: string;
-  name: string;
-  description: string;
-  website: string;
-  logoUrl?: string;
-  category: SeedCompanyCategory;
-  industry: string;
-  notes?: string;
 };
 
 export type SeedArticle = {

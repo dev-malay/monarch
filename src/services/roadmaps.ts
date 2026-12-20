@@ -51,10 +51,10 @@ export async function listRoadmaps(): Promise<RoadmapSummary[]> {
   ]);
 
   const modulesByRoadmap = new Map<string, number>();
-  for (const module of moduleRows) {
+  for (const mod of moduleRows) {
     modulesByRoadmap.set(
-      module.roadmapId,
-      (modulesByRoadmap.get(module.roadmapId) ?? 0) + 1,
+      mod.roadmapId,
+      (modulesByRoadmap.get(mod.roadmapId) ?? 0) + 1,
     );
   }
 
