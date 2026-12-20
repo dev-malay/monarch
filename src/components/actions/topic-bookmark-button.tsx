@@ -48,7 +48,7 @@ export function TopicBookmarkButton({
         });
       }}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[12px] transition-colors",
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors",
         bookmarked
           ? "border-white bg-white text-black hover:bg-[#e8e8e8]"
           : "border-line text-muted hover:border-[#4a4a4a] hover:text-white",

@@ -24,10 +24,10 @@ export default function SupportPage() {
       <div className="shell-wide py-10 md:py-14">
         <div className="grid gap-4 md:grid-cols-2">
           <section className="rounded-[10px] border border-line bg-card p-5">
-            <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#8a8a8a]">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted">
               <Heart size={14} /> Contribute a correction
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-muted">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               Send the page URL, the problem, and a replacement source if you
               have one. Corrections about broken links and outdated tools are
               reviewed first. Suggestions should point to primary sources, not
@@ -42,7 +42,7 @@ export default function SupportPage() {
                   <Mail size={13} /> Email a correction
                 </a>
               ) : (
-                <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-[11.5px] text-[#777]">
+                <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-xs text-muted">
                   Email support is not configured for this deployment. If you
                   run Monarch, set <span className="mono">SUPPORT_EMAIL</span>.
                 </p>
@@ -51,10 +51,10 @@ export default function SupportPage() {
           </section>
 
           <section className="rounded-[10px] border border-line bg-card p-5">
-            <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#8a8a8a]">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted">
               <Coffee size={14} /> Financial support
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-muted">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               Donations cover hosting, domain, and the time spent verifying
               resources. There are no paywalled roadmaps, sponsored rankings, or
               paid placements in the library.
@@ -82,7 +82,7 @@ export default function SupportPage() {
               ) : null}
             </div>
             {!hasChannels ? (
-              <p className="mt-4 rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#777]">
+              <p className="mt-4 rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-xs leading-relaxed text-muted">
                 Support links are not configured for this deployment. Set{" "}
                 <span className="mono">SUPPORT_EMAIL</span>,{" "}
                 <span className="mono">GITHUB_SPONSORS_URL</span>, or{" "}
@@ -94,7 +94,7 @@ export default function SupportPage() {
 
         <section className="mt-8 border-t border-line pt-8">
           <p className="eyebrow mb-3">No strings</p>
-          <p className="max-w-2xl text-[13.5px] leading-relaxed text-muted">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted">
             Sponsors are not part of the resource ranking, and testimonials are
             displayed only after review. There are no invented student quotes,
             usage counts, or outcome statistics anywhere on this site.

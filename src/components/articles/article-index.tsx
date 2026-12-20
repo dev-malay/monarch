@@ -48,7 +48,7 @@ export async function ArticleIndex({
               Search
             </button>
           </form>
-          <p className="text-[12px] text-muted">
+          <p className="text-xs text-muted">
             {result.total} {result.total === 1 ? "piece" : "pieces"}
             {q ? ` matching “${q}”` : ""}
           </p>

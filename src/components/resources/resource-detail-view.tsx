@@ -55,19 +55,19 @@ export async function ResourceDetailView({
   return (
     <>
       <div className="border-b border-line">
-        <div className="shell-wide flex items-center gap-2 py-3 text-[11px] text-[#666]">
+        <div className="shell-wide flex items-center gap-2 py-3 text-xs text-muted">
           <Link href={breadcrumbHref} className="transition-colors hover:text-white">
             {breadcrumb}
           </Link>
-          <span className="text-[#3d3d3d]">/</span>
-          <span className="truncate text-[#a5a5a5]">{resource.title}</span>
+          <span className="text-line-strong">/</span>
+          <span className="truncate text-muted">{resource.title}</span>
         </div>
       </div>
 
       <header className="border-b border-line">
         <div className="shell-wide grid gap-8 py-9 md:py-12 lg:grid-cols-[minmax(0,1fr)_430px] lg:items-start">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-[0.12em] text-[#6f6f6f]">
+            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted">
               <span>{typeLabel(resource.type)}</span>
               <span aria-hidden>·</span>
               <span>{difficultyLabel(resource.difficulty)}</span>
@@ -79,10 +79,10 @@ export async function ResourceDetailView({
               ) : null}
             </div>
             <h1 className="h1 mt-4">{resource.title}</h1>
-            <p className="mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
               {resource.description}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-[#6f6f6f]">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
               {resource.source ? <span>{resource.source}</span> : null}
               {resource.creator ? <span>{resource.creator}</span> : null}
               {resource.githubStars != null ? (
@@ -163,7 +163,7 @@ export async function ResourceDetailView({
             {resource.type === "github" && resource.githubWhyUseful ? (
               <div className="mt-3 rounded-[10px] border border-line bg-card p-4">
                 <p className="eyebrow">Why it belongs here</p>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#c4c4c4]">
+                <p className="mt-2 text-sm leading-relaxed text-muted-strong">
                   {resource.githubWhyUseful}
                 </p>
               </div>
@@ -190,7 +190,7 @@ export async function ResourceDetailView({
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <section>
-              <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+              <h2 className="eyebrow mb-3">
                 About this resource
               </h2>
               <div className="prose-monarch border-t border-line pt-5">
@@ -207,7 +207,7 @@ export async function ResourceDetailView({
 
             {data.relatedTopics.length > 0 ? (
               <section className="mt-9 border-t border-line pt-6">
-                <h2 className="mb-3 flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+                <h2 className="eyebrow mb-3 flex items-center gap-2">
                   <Layers3 size={13} /> Used in these topics
                 </h2>
                 <div className="divide-y divide-line border-y border-line">
@@ -218,14 +218,14 @@ export async function ResourceDetailView({
                       className="group flex items-center justify-between gap-4 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] transition-colors group-hover:text-white">
+                        <p className="truncate text-sm transition-colors group-hover:text-white">
                           {topic.title}
                         </p>
-                        <p className="mt-0.5 text-[10.5px] text-[#666]">
+                        <p className="mt-0.5 text-xs text-muted">
                           {topic.roadmapTitle}
                         </p>
                       </div>
-                      <ArrowUpRight size={13} className="shrink-0 text-[#555]" />
+                      <ArrowUpRight size={13} className="shrink-0 text-muted" />
                     </Link>
                   ))}
                 </div>
@@ -237,34 +237,34 @@ export async function ResourceDetailView({
             <div className="sticky top-[84px] space-y-4">
               <section className="rounded-[10px] border border-line bg-card p-4">
                 <p className="eyebrow">Source</p>
-                <p className="mt-2 text-[13px] text-[#d6d6d6]">
+                <p className="mt-2 text-sm text-muted-strong">
                   {resource.source ?? "Independent"}
                 </p>
                 <a
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 break-all text-[11px] text-muted underline decoration-[#444] underline-offset-4 transition-colors hover:text-white"
+                  className="mt-3 inline-flex items-center gap-1.5 break-all text-xs text-muted underline decoration-[#444] underline-offset-4 transition-colors hover:text-white"
                 >
                   {resource.url.replace(/^https?:\/\//, "")} <ExternalLink size={10} />
                 </a>
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-[11px]">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-xs">
                   <div>
-                    <p className="text-[#666]">Format</p>
+                    <p className="text-muted">Format</p>
                     <p className="mt-0.5">{typeLabel(resource.type)}</p>
                   </div>
                   <div>
-                    <p className="text-[#666]">Level</p>
+                    <p className="text-muted">Level</p>
                     <p className="mt-0.5">{difficultyLabel(resource.difficulty)}</p>
                   </div>
                   {resource.duration ? (
                     <div>
-                      <p className="text-[#666]">Duration</p>
+                      <p className="text-muted">Duration</p>
                       <p className="mt-0.5">{resource.duration}</p>
                     </div>
                   ) : null}
                   <div>
-                    <p className="text-[#666]">Language</p>
+                    <p className="text-muted">Language</p>
                     <p className="mt-0.5 capitalize">{resource.language}</p>
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export async function ResourceDetailView({
                     {resource.githubTopics.slice(0, 12).map((topic) => (
                       <span
                         key={topic}
-                        className="rounded bg-[#151515] px-1.5 py-0.5 text-[10px] text-[#9a9a9a]"
+                        className="rounded bg-[#151515] px-1.5 py-0.5 text-xs text-muted"
                       >
                         {topic}
                       </span>
@@ -288,7 +288,7 @@ export async function ResourceDetailView({
 
               <Link
                 href={breadcrumbHref}
-                className="flex items-center gap-2 rounded-[10px] border border-line px-3 py-2.5 text-[12px] text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
+                className="flex items-center gap-2 rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
               >
                 <BookOpen size={13} /> Back to {breadcrumb.toLowerCase()}
               </Link>
@@ -298,7 +298,7 @@ export async function ResourceDetailView({
 
         {data.relatedResources.length > 0 ? (
           <section className="mt-14 border-t border-line pt-8">
-            <h2 className="mb-4 text-[18px] font-medium tracking-[-0.02em]">
+            <h2 className="h2 mb-4">
               More in {resource.categoryName ?? "the library"}
             </h2>
             <ResourceGrid resources={data.relatedResources} showBookmark={Boolean(session)} />

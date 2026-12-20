@@ -10,9 +10,12 @@ import {
   ListChecks,
 } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
+import { getRoadmapGroup } from "@/config/roadmaps";
 import { difficultyLabel, formatMinutes, stageLabel } from "@/lib/format";
-import { getRoadmapBySlug } from "@/services/roadmaps";
+import { getRoadmapProgressMap } from "@/services/progress";
+import { getRoadmapBySlug, listRoadmaps, type RoadmapSummary } from "@/services/roadmaps";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { RoadmapGroupView } from "@/components/roadmaps/roadmap-group-view";
 
 type Params = { slug: string };
 
@@ -22,13 +25,16 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const group = getRoadmapGroup(slug);
+  if (group) {
+    return { title: group.title, description: group.description };
+  }
   const data = await getRoadmapBySlug(slug);
-  return data
-    ? {
-        title: data.roadmap.title,
-        description: data.roadmap.description,
-      }
-    : { title: "Roadmap not found" };
+  if (!data) notFound();
+  return {
+    title: data.roadmap.title,
+    description: data.roadmap.description,
+  };
 }
 
 export default async function RoadmapDetailPage({
@@ -39,6 +45,27 @@ export default async function RoadmapDetailPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { slug } = await params;
+
+  const group = getRoadmapGroup(slug);
+  if (group) {
+    const [roadmaps, session] = await Promise.all([listRoadmaps(), getSession()]);
+    const tracks = group.tracks
+      .map((trackSlug) => roadmaps.find((roadmap) => roadmap.slug === trackSlug))
+      .filter((roadmap): roadmap is RoadmapSummary => Boolean(roadmap));
+    if (tracks.length === 0) notFound();
+    const progressBySlug = session
+      ? await getRoadmapProgressMap(session.user.id, tracks)
+      : new Map<string, { completed: number; total: number; percent: number }>();
+    return (
+      <RoadmapGroupView
+        group={group}
+        tracks={tracks}
+        progressBySlug={progressBySlug}
+        signedIn={Boolean(session)}
+      />
+    );
+  }
+
   const { error } = await searchParams;
   const session = await getSession();
   const data = await getRoadmapBySlug(slug, session?.user.id);
@@ -56,12 +83,12 @@ export default async function RoadmapDetailPage({
   return (
     <>
       <div className="border-b border-line">
-        <div className="shell-wide py-3 text-[11px] text-[#666]">
+        <div className="shell-wide py-3 text-xs text-muted">
           <Link href="/roadmaps" className="transition-colors hover:text-white">
             Roadmaps
           </Link>
-          <span className="mx-2 text-[#3d3d3d]">/</span>
-          <span className="text-[#a5a5a5]">{data.roadmap.title}</span>
+          <span className="mx-2 text-line-strong">/</span>
+          <span className="text-muted">{data.roadmap.title}</span>
         </div>
       </div>
 
@@ -69,7 +96,7 @@ export default async function RoadmapDetailPage({
         <div className="shell-wide py-10 md:py-14">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-[0.12em] text-[#6f6f6f]">
+              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted">
                 <span>{difficultyLabel(data.roadmap.difficulty)}</span>
                 <span aria-hidden>·</span>
                 <span>{data.roadmap.estimatedDuration}</span>
@@ -79,10 +106,10 @@ export default async function RoadmapDetailPage({
                 <span>{data.roadmap.topicCount} topics</span>
               </div>
               <h1 className="h1 mt-4 max-w-3xl">{data.roadmap.title}</h1>
-              <p className="mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
                 {data.roadmap.description}
               </p>
-              <p className="mt-3 text-[12.5px] text-[#666]">{data.roadmap.audience}</p>
+              <p className="mt-3 text-sm text-muted">{data.roadmap.audience}</p>
               {error ? (
                 <div className="mt-5 max-w-xl">
                   <InlineAlert message={error} />
@@ -108,29 +135,29 @@ export default async function RoadmapDetailPage({
               <div className="flex items-end justify-between">
                 <div>
                   <p className="eyebrow">Your progress</p>
-                  <p className="mt-2 mono text-[26px] leading-none">
+                  <p className="mt-2 mono text-2xl leading-none">
                     {data.progress.percent}%
                   </p>
                 </div>
-                <p className="text-[11.5px] text-muted">
+                <p className="text-xs text-muted">
                   {data.progress.completed}/{data.progress.total} topics
                 </p>
               </div>
               <div className="progress mt-4">
                 <span style={{ width: `${Math.max(2, data.progress.percent)}%` }} />
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-[11.5px]">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-xs">
                 <div>
-                  <p className="text-[#666]">Estimated reading</p>
+                  <p className="text-muted">Estimated reading</p>
                   <p className="mt-1 text-white">{formatMinutes(data.roadmap.totalMinutes)}</p>
                 </div>
                 <div>
-                  <p className="text-[#666]">Saved topics</p>
+                  <p className="text-muted">Saved topics</p>
                   <p className="mt-1 text-white">{data.savedTopicCount}</p>
                 </div>
               </div>
               {!session ? (
-                <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-[#666]">
+                <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
                   <Link
                     href={`/sign-in?next=/roadmaps/${data.roadmap.slug}`}
                     className="text-white underline decoration-[#555] underline-offset-4"
@@ -155,9 +182,9 @@ export default async function RoadmapDetailPage({
                   <a
                     key={module.id}
                     href={`#module-${module.id}`}
-                    className="block border-l border-transparent py-2 pl-3 text-[12.5px] text-muted transition-colors hover:border-white hover:text-white"
+                    className="block border-l border-transparent py-2 pl-3 text-sm text-muted transition-colors hover:border-white hover:text-white"
                   >
-                    <span className="mono mr-1.5 text-[10px] text-[#555]">
+                    <span className="mono mr-1.5 text-xs text-muted">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {module.title}
@@ -168,7 +195,7 @@ export default async function RoadmapDetailPage({
                 <div className="progress">
                   <span style={{ width: `${Math.max(2, data.progress.percent)}%` }} />
                 </div>
-                <p className="mt-2 text-[11px] text-[#666]">
+                <p className="mt-2 text-xs text-muted">
                   {data.progress.completed} of {data.progress.total} topics complete
                 </p>
               </div>
@@ -179,7 +206,7 @@ export default async function RoadmapDetailPage({
             {data.modules.map((module, moduleIndex) => (
               <section key={module.id} id={`module-${module.id}`} className="scroll-mt-24">
                 <div className="mb-4 border-b border-line pb-4">
-                  <div className="flex items-center justify-between gap-3 text-[10.5px] uppercase tracking-[0.12em] text-[#666]">
+                  <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-[0.12em] text-muted">
                     <span>
                       Module {String(moduleIndex + 1).padStart(2, "0")} ·{" "}
                       {stageLabel(module.stage)}
@@ -189,7 +216,7 @@ export default async function RoadmapDetailPage({
                     </span>
                   </div>
                   <h2 className="h2 mt-2.5">{module.title}</h2>
-                  <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
                     {module.description}
                   </p>
                 </div>
@@ -200,10 +227,10 @@ export default async function RoadmapDetailPage({
                       className="group flex items-start gap-4 py-4 transition-colors"
                     >
                       <span
-                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] ${
+                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs ${
                           topic.completed
                             ? "border-[#314a37] bg-[#0c150e] text-[#b7d8bf]"
-                            : "border-line text-[#666]"
+                            : "border-line text-muted"
                         }`}
                       >
                         {topic.completed ? <Check size={12} /> : topicIndex + 1}
@@ -211,14 +238,14 @@ export default async function RoadmapDetailPage({
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/topics/${topic.slug}`}
-                          className="block text-[16px] font-medium leading-snug tracking-[-0.01em] transition-colors hover:text-[#d7d7d7]"
+                          className="block text-base font-medium leading-snug transition-colors hover:text-muted-strong"
                         >
                           {topic.title}
                         </Link>
-                        <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
                           {topic.introduction}
                         </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-[#666]">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                           <span className="inline-flex items-center gap-1">
                             <Clock3 size={10} /> {topic.estimatedMinutes} min
                           </span>
@@ -236,7 +263,7 @@ export default async function RoadmapDetailPage({
                       <Link
                         href={`/topics/${topic.slug}`}
                         aria-label={`Open ${topic.title}`}
-                        className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded border border-line text-[#666] transition-colors group-hover:border-[#4a4a4a] group-hover:text-white"
+                        className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded border border-line text-muted transition-colors group-hover:border-[#4a4a4a] group-hover:text-white"
                       >
                         <ArrowRight size={13} />
                       </Link>

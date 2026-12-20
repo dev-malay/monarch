@@ -29,17 +29,17 @@ export function ArticleCard({
         <div className={cn("cover-grid relative", featured ? "h-full min-h-[210px]" : "aspect-[16/9]")}>
           <div className="absolute inset-0 flex flex-col justify-between p-4">
             <span className="eyebrow">{articleKindLabel(article.kind)}</span>
-            <span className="text-[42px] font-medium leading-none tracking-[-0.05em] text-white/[0.08]">
+            <span className="text-4xl font-medium leading-none tracking-tight text-white/[0.08]">
               {article.category.slice(0, 2).toUpperCase()}
             </span>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-[#5f5f5f]">
+            <span className="text-xs uppercase tracking-[0.12em] text-muted">
               {article.category}
             </span>
           </div>
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.1em] text-[#6f6f6f]">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted">
           <span>{formatDate(article.publishedAt)}</span>
           <span aria-hidden>·</span>
           <span>{formatReadingTime(article.readingMinutes)}</span>
@@ -47,8 +47,8 @@ export function ArticleCard({
         <Link href={`/blog/${article.slug}`} className="mt-2.5 block">
           <h3
             className={cn(
-              "font-medium leading-[1.18] tracking-[-0.02em] transition-colors group-hover:text-[#e7e7e7]",
-              featured ? "text-[24px]" : "text-[18px]",
+              "transition-colors",
+              featured ? "h2" : "h3",
             )}
           >
             {article.title}
@@ -56,13 +56,13 @@ export function ArticleCard({
         </Link>
         <p
           className={cn(
-            "mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted",
+            "mt-2 line-clamp-2 text-sm leading-relaxed text-muted",
             featured && "line-clamp-3",
           )}
         >
           {article.excerpt}
         </p>
-        <div className="mt-auto flex items-center justify-between pt-5 text-[11px] text-[#6d6d6d]">
+        <div className="mt-auto flex items-center justify-between pt-5 text-xs text-muted">
           <span>{article.author}</span>
           <Link
             href={`/blog/${article.slug}`}

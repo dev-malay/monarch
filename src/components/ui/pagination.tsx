@@ -44,12 +44,12 @@ export function Pagination({
           return (
             <span key={value} className="flex items-center gap-1">
               {previous && value - previous > 1 ? (
-                <span className="px-1 text-[12px] text-[#555]">…</span>
+                <span className="px-1 text-xs text-muted">…</span>
               ) : null}
               <Link
                 href={href(value)}
                 aria-current={value === page ? "page" : undefined}
-                className={`grid h-8 min-w-8 place-items-center rounded-md border px-2 text-[12px] transition-colors ${
+                className={`grid h-8 min-w-8 place-items-center rounded-md border px-2 text-xs transition-colors ${
                   value === page
                     ? "border-white bg-white font-medium text-black"
                     : "border-line text-muted hover:border-[#4a4a4a] hover:text-white"

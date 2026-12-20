@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="shell-wide grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
         <div>
           <Wordmark />
-          <p className="mt-4 max-w-[240px] text-[13px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-muted">
             A curated field guide to building with models. Roadmaps, primary
             sources, repositories, and notes for AI engineers.
           </p>
@@ -21,7 +21,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[13px] text-muted transition-colors hover:text-white"
+                    className="text-sm text-muted transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -32,7 +32,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="shell-wide flex flex-col gap-3 py-5 text-[12px] text-[#6f6f6f] sm:flex-row sm:items-center sm:justify-between">
+        <div className="shell-wide flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Monarch. Curated, not scraped.</p>
           <div className="flex items-center gap-5">
             <Link href="/support" className="transition-colors hover:text-white">

@@ -9,7 +9,7 @@ import { formatMinutes, typeLabel } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Statistics",
   description:
-    "Live counts of Monarch's roadmaps, topics, resources, categories, companies, and editorial content.",
+    "Live counts of Monarch's roadmaps, topics, resources, categories, and editorial content.",
 };
 
 export default async function StatsPage() {
@@ -35,13 +35,13 @@ export default async function StatsPage() {
             { value: counts.roadmaps, label: "Roadmaps" },
             { value: counts.topics, label: "Topics" },
             { value: counts.resources, label: "Resources" },
-            { value: counts.companies, label: "Companies" },
+            { value: counts.articles, label: "Field notes" },
           ].map((stat) => (
             <div key={stat.label} className="bg-card p-5">
-              <p className="mono text-[28px] leading-none tracking-[-0.03em]">
+              <p className="mono text-3xl leading-none tracking-tight">
                 {stat.value}
               </p>
-              <p className="mt-2 text-[11px] uppercase tracking-[0.1em] text-[#6f6f6f]">
+              <p className="mt-2 text-xs uppercase tracking-[0.12em] text-muted">
                 {stat.label}
               </p>
             </div>
@@ -50,21 +50,21 @@ export default async function StatsPage() {
 
         <div className="mt-12 grid gap-10 lg:grid-cols-2">
           <section>
-            <h2 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+            <h2 className="eyebrow mb-3 flex items-center gap-2 border-b border-line pb-2">
               <BarChart3 size={13} /> Library by format
             </h2>
             <div className="divide-y divide-line border-b border-line">
               {typeRows.map(([type, count]) => (
-                <div key={type} className="flex items-center justify-between py-2.5 text-[13px]">
+                <div key={type} className="flex items-center justify-between py-2.5 text-sm">
                   <span className="text-muted">{typeLabel(type)}</span>
-                  <span className="mono text-[12px]">{count}</span>
+                  <span className="mono text-xs">{count}</span>
                 </div>
               ))}
             </div>
           </section>
 
           <section>
-            <h2 className="mb-3 border-b border-line pb-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+            <h2 className="eyebrow mb-3 border-b border-line pb-2">
               Curriculum
             </h2>
             <div className="divide-y divide-line border-b border-line">
@@ -72,25 +72,25 @@ export default async function StatsPage() {
                 <Link
                   key={roadmap.id}
                   href={`/roadmaps/${roadmap.slug}`}
-                  className="flex items-center justify-between gap-3 py-2.5 text-[13px]"
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
                   <span className="truncate text-muted transition-colors hover:text-white">
                     {roadmap.title}
                   </span>
-                  <span className="shrink-0 text-[11px] text-[#666]">
+                  <span className="shrink-0 text-xs text-muted">
                     {roadmap.topicCount} topics · {formatMinutes(roadmap.totalMinutes)}
                   </span>
                 </Link>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-[#666]">
+            <p className="mt-3 text-xs text-muted">
               {formatMinutes(totalTopicMinutes)} of estimated reading across all
               paths, excluding exercises and projects.
             </p>
           </section>
 
           <section>
-            <h2 className="mb-3 border-b border-line pb-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+            <h2 className="eyebrow mb-3 border-b border-line pb-2">
               Resources by category
             </h2>
             <div className="divide-y divide-line border-b border-line">
@@ -98,34 +98,33 @@ export default async function StatsPage() {
                 <Link
                   key={category.id}
                   href={`/library?category=${category.slug}`}
-                  className="flex items-center justify-between gap-3 py-2.5 text-[13px]"
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
                   <span className="truncate text-muted transition-colors hover:text-white">
                     {category.name}
                   </span>
-                  <span className="mono text-[11px] text-[#666]">{category.count}</span>
+                  <span className="mono text-xs text-muted">{category.count}</span>
                 </Link>
               ))}
             </div>
           </section>
 
           <section>
-            <h2 className="mb-3 border-b border-line pb-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+            <h2 className="eyebrow mb-3 border-b border-line pb-2">
               Editorial
             </h2>
             <div className="divide-y divide-line border-b border-line">
               {[
                 { label: "Articles and guides", value: counts.articles },
                 { label: "Roadmap topics", value: counts.topics },
-                { label: "Companies profiled", value: counts.companies },
                 { label: "Categories", value: counts.categories },
                 { label: "Repositories", value: counts.github },
                 { label: "Videos", value: counts.videos },
                 { label: "Research papers", value: counts.papers },
               ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between py-2.5 text-[13px]">
+                <div key={row.label} className="flex items-center justify-between py-2.5 text-sm">
                   <span className="text-muted">{row.label}</span>
-                  <span className="mono text-[12px]">{row.value}</span>
+                  <span className="mono text-xs">{row.value}</span>
                 </div>
               ))}
             </div>

@@ -93,12 +93,12 @@ export default async function VideosPage({
           />
         </div>
 
-        <div className="mb-4 flex items-center justify-between border-b border-line pb-3 text-[12px] text-muted">
+        <div className="mb-4 flex items-center justify-between border-b border-line pb-3 text-xs text-muted">
           <p>
             {videos.total} {videos.total === 1 ? "video" : "videos"}
             {q ? ` matching “${q}”` : ""}
           </p>
-          <p className="hidden text-[11px] text-[#5f5f5f] sm:block">
+          <p className="hidden text-xs text-muted sm:block">
             Videos open on YouTube
           </p>
         </div>

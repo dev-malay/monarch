@@ -179,20 +179,20 @@ export default async function LibraryPage({
               className={`chip ${category === item.slug ? "chip-active" : ""}`}
             >
               {item.name}
-              <span className="text-[10px] opacity-60">{item.count}</span>
+              <span className="text-xs opacity-60">{item.count}</span>
             </Link>
           ))}
         </div>
 
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
-          <p className="text-[12px] text-muted">
+          <p className="text-xs text-muted">
             {result.total} {pluralize(result.total, "resource")}
             {category
               ? ` in ${categories.find((item) => item.slug === category)?.name ?? category}`
               : ""}
             {q ? ` matching “${q}”` : ""}
           </p>
-          <p className="hidden text-[11px] text-[#5f5f5f] sm:block">
+          <p className="hidden text-xs text-muted sm:block">
             Page {result.page} of {result.totalPages}
           </p>
         </div>
@@ -224,10 +224,10 @@ export default async function LibraryPage({
           <section className="mt-14 border-t border-line pt-8">
             <div className="mb-4 flex items-end justify-between">
               <div>
-                <h2 className="text-[18px] font-medium tracking-[-0.02em]">
+                <h2 className="h2">
                   Curated starting points
                 </h2>
-                <p className="mt-1 text-[12.5px] text-muted">
+                <p className="mt-1 text-sm text-muted">
                   Short lists assembled around a concrete goal.
                 </p>
               </div>
@@ -239,14 +239,14 @@ export default async function LibraryPage({
                   href={`/library/collections/${collection.slug}`}
                   className="card group flex flex-col p-4"
                 >
-                  <span className="text-[10px] uppercase tracking-[0.12em] text-[#666]">
+                  <span className="text-xs uppercase tracking-[0.12em] text-muted">
                     {collection.count} resources
                   </span>
-                  <h3 className="mt-3 text-[16px] font-medium">{collection.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-muted">
+                  <h3 className="h3 mt-3">{collection.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
                     {collection.description}
                   </p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-[11px] text-[#8a8a8a]">
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs text-muted">
                     Open collection <ArrowRight size={11} />
                   </span>
                 </Link>

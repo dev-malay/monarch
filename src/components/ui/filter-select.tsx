@@ -22,7 +22,7 @@ export function FilterSelect({
   return (
     <select
       aria-label={ariaLabel}
-      className={`input h-8 w-auto min-w-[112px] cursor-pointer text-[12px] ${className ?? ""}`}
+      className={`input h-8 w-auto min-w-[112px] cursor-pointer text-xs ${className ?? ""}`}
       value={value}
       onChange={(event) => {
         const params = new URLSearchParams(searchParams.toString());

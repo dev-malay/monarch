@@ -42,22 +42,22 @@ export default async function FeaturedCollectionPage({
   return (
     <>
       <div className="border-b border-line">
-        <div className="shell-wide flex items-center gap-2 py-3 text-[11px] text-[#666]">
+        <div className="shell-wide flex items-center gap-2 py-3 text-xs text-muted">
           <Link href="/library" className="transition-colors hover:text-white">
             Library
           </Link>
-          <span className="text-[#3d3d3d]">/</span>
-          <span className="truncate text-[#a5a5a5]">{data.collection.title}</span>
+          <span className="text-line-strong">/</span>
+          <span className="truncate text-muted">{data.collection.title}</span>
         </div>
       </div>
       <header className="border-b border-line">
         <div className="shell-wide py-10 md:py-14">
           <p className="eyebrow mb-4">Curated collection</p>
           <h1 className="h1 max-w-3xl">{data.collection.title}</h1>
-          <p className="mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
             {data.collection.description}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-[11.5px] text-[#6f6f6f]">
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
               <Layers3 size={12} /> {resources.length} resources
             </span>

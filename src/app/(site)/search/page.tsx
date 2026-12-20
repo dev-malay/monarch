@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
-  Building2,
   FileText,
   Layers3,
   Library,
@@ -22,7 +20,7 @@ import { recentSearches, unifiedSearch } from "@/services/search";
 export const metadata: Metadata = {
   title: "Search",
   description:
-    "Search Monarch roadmaps, topics, resources, companies, and field notes from one place.",
+    "Search Monarch roadmaps, topics, resources, and field notes from one place.",
 };
 
 export default async function SearchPage({
@@ -45,7 +43,7 @@ export default async function SearchPage({
       <PageHeader
         eyebrow="Search"
         title="Find the thread."
-        description="One index across roadmaps, topics, resources, companies, and editorial. Search for a concept, a tool, a paper, or a company."
+        description="One index across roadmaps, topics, resources, and editorial. Search for a concept, a tool, a paper, or a guide."
       />
       <div className="shell-wide py-8 md:py-10">
         <form action="/search" className="flex max-w-2xl gap-2">
@@ -60,7 +58,7 @@ export default async function SearchPage({
               defaultValue={q}
               autoFocus
               placeholder="Search the field guide"
-              className="input h-11 pl-9 text-[14px]"
+              className="input h-11 pl-9 text-sm"
               aria-label="Search Monarch"
             />
           </label>
@@ -104,9 +102,6 @@ export default async function SearchPage({
                 <Link href="/github" className="btn btn-sm">
                   <Layers3 size={13} /> Repositories
                 </Link>
-                <Link href="/companies" className="btn btn-sm">
-                  <Building2 size={13} /> Companies
-                </Link>
               </div>
             </section>
             {session && history.length > 0 ? (
@@ -120,7 +115,7 @@ export default async function SearchPage({
                     <Link
                       key={item.query}
                       href={`/search?q=${encodeURIComponent(item.query)}`}
-                      className="flex items-center justify-between py-2.5 text-[13px] text-muted transition-colors hover:text-white"
+                      className="flex items-center justify-between py-2.5 text-sm text-muted transition-colors hover:text-white"
                     >
                       {item.query} <ArrowRight size={12} />
                     </Link>
@@ -130,7 +125,7 @@ export default async function SearchPage({
             ) : (
               <section className="rounded-[10px] border border-line bg-card p-5">
                 <p className="eyebrow">Sign in for history</p>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   Recent searches, bookmarks, and progress sync to your account.
                   Search itself stays open without signing in.
                 </p>
@@ -156,8 +151,8 @@ export default async function SearchPage({
         ) : (
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
             <div className="min-w-0 space-y-10">
-              <p className="border-b border-line pb-3 text-[12px] text-muted">
-                {total} results across roadmaps, topics, resources, companies, and
+              <p className="border-b border-line pb-3 text-xs text-muted">
+                {total} results across roadmaps, topics, resources, and
                 articles for “{q}”
               </p>
 
@@ -170,17 +165,17 @@ export default async function SearchPage({
                       className="group flex items-start justify-between gap-4 border-b border-line py-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-[14px] font-medium transition-colors group-hover:text-[#d5d5d5]">
+                        <p className="text-sm font-medium transition-colors group-hover:text-muted-strong">
                           {topic.title}
                         </p>
-                        <p className="mt-1 line-clamp-2 text-[12px] text-muted">
+                        <p className="mt-1 line-clamp-2 text-xs text-muted">
                           {topic.introduction}
                         </p>
-                        <p className="mt-1 text-[10.5px] text-[#666]">
+                        <p className="mt-1 text-xs text-muted">
                           {topic.roadmapTitle}
                         </p>
                       </div>
-                      <ArrowRight size={13} className="mt-1 shrink-0 text-[#555]" />
+                      <ArrowRight size={13} className="mt-1 shrink-0 text-muted" />
                     </Link>
                   ))}
                 </Group>
@@ -195,10 +190,10 @@ export default async function SearchPage({
                       className="group flex items-start justify-between gap-4 border-b border-line py-3"
                     >
                       <div>
-                        <p className="text-[14px] font-medium">{roadmap.title}</p>
-                        <p className="mt-1 text-[12px] text-muted">{roadmap.description}</p>
+                        <p className="text-sm font-medium">{roadmap.title}</p>
+                        <p className="mt-1 text-xs text-muted">{roadmap.description}</p>
                       </div>
-                      <ArrowRight size={13} className="mt-1 shrink-0 text-[#555]" />
+                      <ArrowRight size={13} className="mt-1 shrink-0 text-muted" />
                     </Link>
                   ))}
                 </Group>
@@ -213,15 +208,15 @@ export default async function SearchPage({
                       className="group flex items-start justify-between gap-4 border-b border-line py-3"
                     >
                       <div>
-                        <p className="text-[14px] font-medium">{module.title}</p>
-                        <p className="mt-1 text-[12px] text-muted">
+                        <p className="text-sm font-medium">{module.title}</p>
+                        <p className="mt-1 text-xs text-muted">
                           {module.description}
                         </p>
-                        <p className="mt-1 text-[10.5px] text-[#666]">
+                        <p className="mt-1 text-xs text-muted">
                           {module.roadmapTitle}
                         </p>
                       </div>
-                      <ArrowRight size={13} className="mt-1 shrink-0 text-[#555]" />
+                      <ArrowRight size={13} className="mt-1 shrink-0 text-muted" />
                     </Link>
                   ))}
                 </Group>
@@ -235,14 +230,14 @@ export default async function SearchPage({
                       href={`/library/${resource.slug}`}
                       className="group flex items-start gap-3 border-b border-line py-3"
                     >
-                      <span className="mt-0.5 shrink-0 rounded border border-line px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.08em] text-[#777]">
+                      <span className="mt-0.5 shrink-0 rounded border border-line px-1.5 py-0.5 text-xs uppercase tracking-[0.12em] text-muted">
                         {typeLabel(resource.type)}
                       </span>
                       <div className="min-w-0">
-                        <p className="line-clamp-1 text-[13.5px] font-medium">
+                        <p className="line-clamp-1 text-sm font-medium">
                           {resource.title}
                         </p>
-                        <p className="mt-1 line-clamp-1 text-[12px] text-muted">
+                        <p className="mt-1 line-clamp-1 text-xs text-muted">
                           {resource.description}
                         </p>
                       </div>
@@ -260,64 +255,34 @@ export default async function SearchPage({
                       className="group flex items-start justify-between gap-4 border-b border-line py-3"
                     >
                       <div>
-                        <p className="text-[14px] font-medium">{article.title}</p>
-                        <p className="mt-1 line-clamp-2 text-[12px] text-muted">
+                        <p className="text-sm font-medium">{article.title}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted">
                           {article.excerpt}
                         </p>
-                        <p className="mt-1 text-[10.5px] text-[#666]">
+                        <p className="mt-1 text-xs text-muted">
                           {articleKindLabel(article.kind)}
                         </p>
                       </div>
-                      <ArrowRight size={13} className="mt-1 shrink-0 text-[#555]" />
+                      <ArrowRight size={13} className="mt-1 shrink-0 text-muted" />
                     </Link>
                   ))}
                 </Group>
               ) : null}
 
-              {results?.companies.length ? (
-                <Group title="Companies" icon={<Building2 size={13} />}>
-                  {results.companies.map((company) => (
-                    <Link
-                      key={company.id}
-                      href={`/companies?q=${encodeURIComponent(company.name)}`}
-                      className="group flex items-center gap-3 border-b border-line py-3"
-                    >
-                      {company.logoUrl ? (
-                        <Image
-                          src={company.logoUrl}
-                          alt=""
-                          width={20}
-                          height={20}
-                          unoptimized
-                          className="h-5 w-5 rounded object-contain grayscale"
-                        />
-                      ) : (
-                        <span className="grid h-5 w-5 place-items-center bg-[#151515] text-[9px]">
-                          {company.name.slice(0, 1)}
-                        </span>
-                      )}
-                      <span className="text-[13.5px] font-medium">{company.name}</span>
-                      <span className="truncate text-[12px] text-muted">
-                        {company.description}
-                      </span>
-                    </Link>
-                  ))}
-                </Group>
-              ) : null}
             </div>
 
             <aside className="hidden lg:block">
               <div className="sticky top-[84px] space-y-4">
                 <div className="rounded-[10px] border border-line bg-card p-4">
                   <p className="eyebrow">Search scope</p>
-                  <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
                     Full-text search over roadmap descriptions, topic explanations,
-                    resource metadata, company profiles, and editorial content.
+                    resource metadata, and editorial content.
                   </p>
                 </div>
                 <Link
                   href="/library"
-                  className="flex items-center justify-between rounded-[10px] border border-line px-3 py-2.5 text-[12px] text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
+                  className="flex items-center justify-between rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
                 >
                   Browse by category <ArrowRight size={12} />
                 </Link>
@@ -344,11 +309,11 @@ function Group({
   return (
     <section>
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+        <h2 className="eyebrow flex items-center gap-2">
           {icon} {title}
         </h2>
         {href ? (
-          <Link href={href} className="text-[11px] text-[#666] hover:text-white">
+          <Link href={href} className="text-xs text-muted hover:text-white">
             Browse
           </Link>
         ) : null}

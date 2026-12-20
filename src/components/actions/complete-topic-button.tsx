@@ -50,7 +50,7 @@ export function CompleteTopicButton({
     return (
       <span
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[12px] text-muted",
+          "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-muted",
           className,
         )}
       >
@@ -65,7 +65,7 @@ export function CompleteTopicButton({
       onClick={toggle}
       disabled={pending}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[12px] transition-colors",
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors",
         completed
           ? "border-[#314a37] bg-[#0c150e] text-[#b7d8bf] hover:bg-[#111c13]"
           : "border-line text-muted hover:border-[#4a4a4a] hover:text-white",

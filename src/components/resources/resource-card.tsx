@@ -51,19 +51,19 @@ export function ResourceCard({
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-3">
-        <div className="mb-2 flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.1em] text-[#6f6f6f]">
+        <div className="mb-2 flex items-center justify-between gap-2 text-xs uppercase tracking-[0.12em] text-muted">
           <span className="truncate">{resource.source ?? typeLabel(resource.type)}</span>
           <span className="shrink-0">{difficultyLabel(resource.difficulty)}</span>
         </div>
         <Link href={href} className="block">
-          <h3 className="line-clamp-2 text-[15.5px] font-medium leading-snug tracking-[-0.01em] text-white transition-colors group-hover:text-[#e7e7e7]">
+          <h3 className="h3 line-clamp-2 text-white">
             {resource.title}
           </h3>
         </Link>
-        <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
           {resource.description}
         </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11px] text-[#6d6d6d]">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-muted">
           <div className="flex items-center gap-2.5">
             {resource.githubStars != null ? (
               <span className="mono">★ {compactNumber(resource.githubStars)}</span>
@@ -81,7 +81,7 @@ export function ResourceCard({
             rel="noopener noreferrer"
             aria-label={`Open ${resource.title} at its source`}
             title="Open at source"
-            className="grid h-6 w-6 shrink-0 place-items-center rounded text-[#666] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+            className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted transition-colors hover:bg-[#1a1a1a] hover:text-white"
           >
             <ArrowUpRight size={13} />
           </a>

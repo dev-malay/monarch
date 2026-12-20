@@ -1,69 +1,49 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookMarked,
-  Compass,
-  Layers3,
-  Library,
-  Route,
-  Star,
-} from "lucide-react";
-import { ArticleCard } from "@/components/articles/article-card";
+import { ArrowRight } from "lucide-react";
+import { HeroMotionGraphic } from "@/components/home/hero-motion-graphic";
 import { SearchInput } from "@/components/layout/search-input";
-import { ResourceGrid } from "@/components/resources/resource-grid";
 import { RoadmapCard } from "@/components/roadmaps/roadmap-card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { RoadmapGroupCard } from "@/components/roadmaps/roadmap-group-card";
 import { SectionHeading } from "@/components/ui/page-header";
-import { getLatestArticles, listCompanies, listFeaturedCollections } from "@/services/content";
-import { getFeaturedResources, getResourceCounts, getResourcesByType } from "@/services/resources";
+import { arrangeRoadmapsForDisplay } from "@/config/roadmaps";
+import { getSession } from "@/lib/auth/session";
+import { getRoadmapProgressMap } from "@/services/progress";
+import { getResourceCounts } from "@/services/resources";
 import { listRoadmaps } from "@/services/roadmaps";
-import { companyCategoryLabel, compactNumber, formatMinutes } from "@/lib/format";
+
+type Progress = { completed: number; total: number; percent: number };
 
 export default async function HomePage() {
-  const [
-    roadmaps,
-    counts,
-    featured,
-    articles,
-    collections,
-    companies,
-    repositories,
-  ] = await Promise.all([
+  const [roadmaps, counts, session] = await Promise.all([
     listRoadmaps(),
     getResourceCounts(),
-    getFeaturedResources(8),
-    getLatestArticles(3),
-    listFeaturedCollections(),
-    listCompanies(),
-    getResourcesByType("github", 4, "stars"),
+    getSession(),
   ]);
 
-  const featuredRoadmaps = roadmaps.slice(0, 4);
-  const featuredCollections = collections.slice(0, 3);
-  const showcaseCompanies = companies.slice(0, 6);
+  const displayItems = arrangeRoadmapsForDisplay(roadmaps);
+  const progressBySlug: Map<string, Progress> = session
+    ? await getRoadmapProgressMap(session.user.id, roadmaps)
+    : new Map();
+  const readingHours = Math.round(
+    roadmaps.reduce((sum, roadmap) => sum + roadmap.totalMinutes, 0) / 60,
+  );
 
   return (
     <>
       <section className="relative overflow-hidden border-b border-line">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 top-0 h-[520px] w-[520px] rounded-full border border-white/[0.045]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_92%_at_72%_45%,rgba(244,240,232,0.06),transparent_72%),radial-gradient(46%_74%_at_42%_52%,rgba(223,229,226,0.03),transparent_78%)]"
         />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-4 top-24 h-[380px] w-[380px] rounded-full border border-white/[0.035]"
-        />
-        <div className="shell-wide relative py-16 md:py-24">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
-            <div>
+        <div className="shell-wide py-12 md:py-16 xl:py-12">
+          <div className="grid gap-10 xl:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] xl:items-stretch xl:gap-10 2xl:gap-12">
+            <div className="relative z-10 xl:self-center">
               <p className="eyebrow mb-6">The AI engineering field guide</p>
-              <h1 className="display max-w-[790px]">
+              <h1 className="display max-w-[590px]">
                 Learn the stack behind modern AI.{" "}
-                <span className="text-[#717171]">In the order it makes sense.</span>
+                <span className="text-muted">In the order it makes sense.</span>
               </h1>
-              <p className="mt-6 max-w-[560px] text-[15px] leading-relaxed text-muted">
+              <p className="mt-6 max-w-[540px] text-base leading-relaxed text-muted">
                 Monarch maps the road from fundamentals to production systems,
                 then points you at primary sources worth your time. No hype
                 cycles, no recycled listicles.
@@ -72,16 +52,16 @@ export default async function HomePage() {
                 <Link href="/roadmaps" className="btn btn-primary btn-lg">
                   Browse roadmaps <ArrowRight size={15} />
                 </Link>
-                <Link href="/library" className="btn btn-lg">
-                  Explore the library
+                <Link href="#principles" className="btn btn-lg">
+                  How it works
                 </Link>
               </div>
               <div className="mt-8 max-w-[440px]">
                 <SearchInput
                   large
-                  placeholder="Search topics, tools, papers, repositories"
+                  placeholder="Search topics, tools, and concepts"
                 />
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] text-[#6f6f6f]">
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
                   <span>Try</span>
                   <Link href="/search?q=agents" className="transition-colors hover:text-white">
                     agents
@@ -98,31 +78,9 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-            <aside className="border-l border-line pl-6">
-              <p className="eyebrow mb-5">Inside the guide</p>
-              <dl className="space-y-4">
-                {[
-                  { label: "Roadmaps", value: counts.roadmaps, icon: Route },
-                  { label: "Topics", value: counts.topics, icon: Layers3 },
-                  { label: "Resources", value: counts.resources, icon: Library },
-                  { label: "Companies", value: counts.companies, icon: Compass },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-baseline justify-between gap-3">
-                    <dt className="flex items-center gap-2 text-[12px] text-muted">
-                      <item.icon size={13} className="text-[#555]" />
-                      {item.label}
-                    </dt>
-                    <dd className="mono text-[16px] text-white">{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-6 border-t border-line pt-4">
-                <p className="text-[11.5px] leading-relaxed text-[#666]">
-                  {formatMinutes(roadmaps.reduce((sum, roadmap) => sum + roadmap.totalMinutes, 0))}{" "}
-                  of structured reading across {counts.categories} categories.
-                </p>
-              </div>
-            </aside>
+            <div className="min-w-0 xl:-ml-10 xl:-mr-8 xl:self-stretch 2xl:-ml-14 2xl:-mr-12">
+              <HeroMotionGraphic />
+            </div>
           </div>
         </div>
       </section>
@@ -133,11 +91,11 @@ export default async function HomePage() {
             { value: counts.roadmaps, label: "Learning roadmaps" },
             { value: counts.topics, label: "Structured topics" },
             { value: counts.resources, label: "Curated resources" },
-            { value: counts.github, label: "Repositories worth reading" },
+            { value: readingHours, label: "Hours of structured reading" },
           ].map((stat) => (
             <div key={stat.label} className="px-4 py-5 first:pl-0 md:px-6">
-              <p className="mono text-[22px] tracking-[-0.03em]">{stat.value}</p>
-              <p className="mt-1 text-[11px] text-[#6f6f6f]">{stat.label}</p>
+              <p className="mono text-2xl tracking-tight">{stat.value}</p>
+              <p className="mt-1 text-xs text-muted">{stat.label}</p>
             </div>
           ))}
         </div>
@@ -146,186 +104,33 @@ export default async function HomePage() {
       <section className="shell-wide py-14 md:py-18">
         <SectionHeading
           title="Start with a roadmap"
-          description="Sequenced paths with prerequisites, exercises, and primary resources."
+          description={`${roadmaps.length} roadmaps grouped into ${displayItems.length} picks. Open a group to compare tracks before committing.`}
           href="/roadmaps"
-          hrefLabel="All eight roadmaps"
+          hrefLabel={`All ${roadmaps.length} roadmaps`}
         />
         <div className="grid gap-3 md:grid-cols-2">
-          {featuredRoadmaps.map((roadmap, index) => (
-            <RoadmapCard key={roadmap.id} roadmap={roadmap} index={index} />
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-line bg-[#030303]">
-        <div className="shell-wide py-14 md:py-18">
-          <SectionHeading
-            title="The library, edited"
-            description="Documentation, papers, courses, repositories, and tools selected for signal."
-            href="/library"
-            hrefLabel="Browse everything"
-          />
-          {featured.length > 0 ? (
-            <ResourceGrid resources={featured} priorityCount={4} />
-          ) : (
-            <EmptyState
-              icon={<Library size={22} />}
-              title="The library is being prepared"
-              description="Run the seed script to load the curated resource catalog."
-            />
+          {displayItems.map((item, index) =>
+            item.kind === "group" ? (
+              <RoadmapGroupCard
+                key={`group-${item.group.slug}`}
+                group={item.group}
+                roadmaps={item.roadmaps}
+                progressBySlug={progressBySlug}
+                index={index}
+              />
+            ) : (
+              <RoadmapCard
+                key={item.roadmap.id}
+                roadmap={item.roadmap}
+                index={index}
+                progress={progressBySlug.get(item.roadmap.slug) ?? null}
+              />
+            ),
           )}
         </div>
       </section>
 
-      <section className="shell-wide py-14 md:py-18">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <SectionHeading
-              title="Repositories worth reading"
-              description="Source code is often the clearest documentation."
-              href="/github"
-              hrefLabel="GitHub index"
-            />
-            <div className="divide-y divide-line border-y border-line">
-              {repositories.map((repo) => (
-                <Link
-                  key={repo.id}
-                  href={`/github/${repo.slug}`}
-                  className="group flex items-start justify-between gap-4 py-4 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="mono truncate text-[12.5px] text-[#c9c9c9] group-hover:text-white">
-                      {repo.githubOwner}/{repo.githubRepo}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
-                      {repo.description}
-                    </p>
-                    <div className="mt-2 flex items-center gap-3 text-[10.5px] text-[#666]">
-                      {repo.githubLanguage ? <span>{repo.githubLanguage}</span> : null}
-                      <span className="inline-flex items-center gap-1">
-                        <Star size={10} />{" "}
-                        {repo.githubStars != null
-                          ? compactNumber(repo.githubStars)
-                          : "See repository"}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    size={15}
-                    className="mt-1 shrink-0 text-[#555] transition-colors group-hover:text-white"
-                  />
-                </Link>
-              ))}
-            </div>
-            <div className="mt-4">
-              <Link
-                href="/videos"
-                className="inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-white"
-              >
-                <BookMarked size={13} /> Videos and long-form guides
-              </Link>
-            </div>
-          </div>
-
-          <div>
-            <SectionHeading
-              title="Field notes"
-              description="Essays on building, evaluating, and operating AI systems."
-              href="/blog"
-              hrefLabel="All field notes"
-            />
-            <div className="space-y-3">
-              {articles.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {featuredCollections.length > 0 ? (
-        <section className="border-y border-line bg-[#030303]">
-          <div className="shell-wide py-14 md:py-18">
-            <SectionHeading
-              title="Curated collections"
-              description="Tight reading lists for a specific job to be done."
-              href="/library"
-              hrefLabel="More collections"
-            />
-            <div className="grid gap-3 md:grid-cols-3">
-              {featuredCollections.map((collection) => (
-                <Link
-                  key={collection.id}
-                  href={`/library/collections/${collection.slug}`}
-                  className="card group flex h-full flex-col p-4"
-                >
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[#666]">
-                    <span>Collection</span>
-                    <span className="mono">{collection.count} sources</span>
-                  </div>
-                  <h3 className="mt-4 text-[18px] font-medium tracking-[-0.02em]">
-                    {collection.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
-                    {collection.description}
-                  </p>
-                  <div className="mt-auto flex items-center justify-between border-t border-line pt-3 text-[11px] text-[#666]">
-                    <span>{collection.cover?.type.replaceAll("_", " ") ?? "Mixed sources"}</span>
-                    <ArrowRight
-                      size={13}
-                      className="transition-transform group-hover:translate-x-0.5"
-                    />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="shell-wide py-14 md:py-18">
-        <SectionHeading
-          title="The companies building the stack"
-          description="A field map of model labs, infrastructure, and tooling companies."
-          href="/companies"
-          hrefLabel="All companies"
-        />
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line md:grid-cols-3 xl:grid-cols-6">
-          {showcaseCompanies.map((company) => (
-            <Link
-              key={company.id}
-              href={`/companies?category=${company.category}`}
-              className="group flex min-h-[118px] flex-col justify-between bg-card p-3.5 transition-colors hover:bg-card-hover"
-            >
-              <div className="flex items-center justify-between">
-                {company.logoUrl ? (
-                  <Image
-                    src={company.logoUrl}
-                    alt=""
-                    width={20}
-                    height={20}
-                    unoptimized
-                    className="h-5 w-5 rounded-sm object-contain opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
-                  />
-                ) : (
-                  <span className="mono text-[11px] text-muted">
-                    {company.name.slice(0, 2).toUpperCase()}
-                  </span>
-                )}
-                <ArrowUpRight size={12} className="text-[#444] group-hover:text-white" />
-              </div>
-              <div>
-                <p className="text-[13px] font-medium">{company.name}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-[#666]">
-                  {companyCategoryLabel(company.category)}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-line">
+      <section id="principles" className="scroll-mt-16 border-t border-line">
         <div className="shell-wide grid gap-10 py-14 md:grid-cols-3 md:py-18">
           {[
             {
@@ -345,9 +150,9 @@ export default async function HomePage() {
             },
           ].map((principle) => (
             <div key={principle.number}>
-              <p className="mono text-[11px] text-[#555]">{principle.number}</p>
-              <h3 className="mt-3 text-[16px] font-medium">{principle.title}</h3>
-              <p className="mt-2 max-w-sm text-[12.5px] leading-relaxed text-muted">
+              <p className="mono text-xs text-muted">{principle.number}</p>
+              <h3 className="h3 mt-3">{principle.title}</h3>
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {principle.body}
               </p>
             </div>
@@ -362,7 +167,7 @@ export default async function HomePage() {
             <h2 className="h2 max-w-xl">
               Pick a path. Save what matters. Track what you finish.
             </h2>
-            <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
               Accounts unlock bookmarks, collections, and progress. The
               curriculum stays open to everyone.
             </p>

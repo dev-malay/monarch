@@ -68,11 +68,11 @@ export default async function TestimonialsPage({
                     key={testimonial.id}
                     className="rounded-[10px] border border-line bg-card p-5"
                   >
-                    <Quote size={16} className="text-[#555]" />
-                    <blockquote className="mt-3 text-[13.5px] leading-relaxed text-[#c8c8c8]">
+                    <Quote size={16} className="text-muted" />
+                    <blockquote className="mt-3 text-sm leading-relaxed text-muted-strong">
                       {testimonial.body}
                     </blockquote>
-                    <figcaption className="mt-4 border-t border-line pt-3 text-[11.5px] text-[#777]">
+                    <figcaption className="mt-4 border-t border-line pt-3 text-xs text-muted">
                       {testimonial.displayName}
                       {testimonial.sourceUrl ? (
                         <>
@@ -95,17 +95,17 @@ export default async function TestimonialsPage({
 
             {session && mine.length > 0 ? (
               <section className="mt-10 border-t border-line pt-6">
-                <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[0.12em] text-[#777]">
+                <h2 className="eyebrow mb-3">
                   Your submissions
                 </h2>
                 <div className="divide-y divide-line border-y border-line">
                   {mine.map((item) => (
                     <div key={item.id} className="flex items-start justify-between gap-4 py-3">
                       <div>
-                        <p className="text-[12.5px] leading-relaxed text-muted">
+                        <p className="text-sm leading-relaxed text-muted">
                           {item.body}
                         </p>
-                        <p className="mt-1 text-[10.5px] text-[#666]">
+                        <p className="mt-1 text-xs text-muted">
                           Sent {formatDate(item.createdAt)} ·{" "}
                           {item.published ? "Published" : "Awaiting review"}
                         </p>
@@ -127,10 +127,10 @@ export default async function TestimonialsPage({
             <div className="sticky top-[84px]">
               {session ? (
                 <form action={submitTestimonialAction} className="rounded-[10px] border border-line bg-card p-4">
-                  <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[#8a8a8a]">
+                  <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted">
                     <MessageSquareQuote size={14} /> Send a note
                   </div>
-                  <p className="mt-2 text-[11.5px] leading-relaxed text-[#777]">
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
                     Notes are moderated before publication. Specific, honest
                     feedback is more useful than praise.
                   </p>
@@ -182,7 +182,7 @@ export default async function TestimonialsPage({
               ) : (
                 <div className="rounded-[10px] border border-line bg-card p-5">
                   <p className="eyebrow">Have you used Monarch?</p>
-                  <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
                     Sign in to send a note for review. We publish attributed
                     notes only, and you can withdraw yours at any time.
                   </p>

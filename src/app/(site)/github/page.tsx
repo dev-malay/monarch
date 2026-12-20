@@ -70,7 +70,7 @@ export default async function GithubPage({
         title="Repositories worth reading."
         description="Code is often the clearest documentation in this field. These are implementation references, frameworks, inference runtimes, tracing tools, and examples we would actually open. Stars and languages come from the GitHub API and are cached for 12 hours."
         actions={
-          <div className="flex items-center gap-2 text-[11.5px] text-muted">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <Code2 size={14} /> {result.total} repositories
           </div>
         }
@@ -120,13 +120,13 @@ export default async function GithubPage({
           </div>
         </div>
 
-        <div className="mb-4 flex items-center justify-between border-b border-line pb-3 text-[12px] text-muted">
+        <div className="mb-4 flex items-center justify-between border-b border-line pb-3 text-xs text-muted">
           <p>
             {result.total} {result.total === 1 ? "repository" : "repositories"}
             {language ? ` in ${language}` : ""}
             {q ? ` matching “${q}”` : ""}
           </p>
-          <p className="hidden items-center gap-1.5 text-[11px] text-[#5f5f5f] sm:flex">
+          <p className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
             <Star size={11} /> Live metadata, cached
           </p>
         </div>

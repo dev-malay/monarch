@@ -39,12 +39,12 @@ export default async function FaqPage() {
                 {faqs.map((faq, index) => (
                   <details key={faq.id} className="group py-4" open={index === 0}>
                     <summary className="flex cursor-pointer items-start justify-between gap-4">
-                      <h2 className="text-[15px] font-medium leading-snug">{faq.question}</h2>
-                      <span className="mt-0.5 shrink-0 text-[#666] transition-transform group-open:rotate-45">
+                      <h2 className="h3">{faq.question}</h2>
+                      <span className="mt-0.5 shrink-0 text-muted transition-transform group-open:rotate-45">
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
                       {faq.answer}
                     </p>
                   </details>
@@ -57,7 +57,7 @@ export default async function FaqPage() {
             <div className="sticky top-[84px] space-y-4">
               <div className="rounded-[10px] border border-line bg-card p-4">
                 <p className="eyebrow">Support</p>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   Monarch is an independent project. Support is handled through
                   the channels configured for this deployment.
                 </p>
@@ -94,7 +94,7 @@ export default async function FaqPage() {
                     </a>
                   ) : null}
                   {!links.githubSponsors && !links.buyMeACoffee && !links.email ? (
-                    <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-3 text-[11.5px] leading-relaxed text-[#777]">
+                    <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-3 text-xs leading-relaxed text-muted">
                       No support channels are configured for this deployment yet.
                       The FAQ remains the best place to start.
                     </p>
@@ -103,7 +103,7 @@ export default async function FaqPage() {
               </div>
               <div className="rounded-[10px] border border-line p-4">
                 <p className="eyebrow">Contribute</p>
-                <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                <p className="mt-2 text-xs leading-relaxed text-muted">
                   Found a broken link or a resource that no longer belongs? Use
                   the support channel above with the URL and a short note.
                 </p>

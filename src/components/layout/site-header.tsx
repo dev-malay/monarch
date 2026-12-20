@@ -41,7 +41,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-[13px] transition-colors",
+                    "rounded-md px-2.5 py-1.5 text-sm transition-colors",
                     active ? "text-white" : "text-muted hover:text-white",
                   )}
                 >
@@ -95,7 +95,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="border-b border-line py-3 text-[18px] text-white"
+                  className="border-b border-line py-3 text-lg text-white"
                 >
                   {item.label}
                 </Link>
@@ -107,7 +107,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="border-b border-line py-3 text-[16px] text-muted"
+                  className="border-b border-line py-3 text-base text-muted"
                 >
                   {item.label}
                 </Link>

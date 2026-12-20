@@ -116,8 +116,8 @@ export function CollectionPicker({
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
-                <h2 className="text-[15px] font-medium">Add to collection</h2>
-                <p className="mt-0.5 text-[11.5px] text-muted">
+                <h2 className="h3">Add to collection</h2>
+                <p className="mt-0.5 text-xs text-muted">
                   Keep related sources in one place.
                 </p>
               </div>
@@ -132,7 +132,7 @@ export function CollectionPicker({
             </div>
             <div className="max-h-[46vh] overflow-y-auto p-2">
               {collections.length === 0 ? (
-                <p className="px-2 py-6 text-center text-[13px] text-muted">
+                <p className="px-2 py-6 text-center text-sm text-muted">
                   No collections yet. Create your first below.
                 </p>
               ) : (
@@ -145,8 +145,8 @@ export function CollectionPicker({
                     className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2.5 text-left transition-colors hover:bg-card-hover disabled:opacity-50"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px]">{collection.title}</span>
-                      <span className="text-[11px] text-muted">
+                      <span className="block truncate text-sm">{collection.title}</span>
+                      <span className="text-xs text-muted">
                         {collection.count} {collection.count === 1 ? "resource" : "resources"}
                       </span>
                     </span>

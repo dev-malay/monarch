@@ -9,11 +9,15 @@ export function RoadmapCard({
   progress,
   className,
   index,
+  ctaLabel = "Open roadmap",
+  showAudience = false,
 }: {
   roadmap: RoadmapSummary;
   progress?: { completed: number; total: number; percent: number } | null;
   className?: string;
   index?: number;
+  ctaLabel?: string;
+  showAudience?: boolean;
 }) {
   return (
     <article
@@ -23,27 +27,31 @@ export function RoadmapCard({
       )}
     >
       <div className="flex items-start justify-between gap-3 border-b border-line px-4 pb-3 pt-4">
-        <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.12em] text-[#6d6d6d]">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted">
           <span>{difficultyLabel(roadmap.difficulty)}</span>
           <span aria-hidden>·</span>
           <span>{roadmap.estimatedDuration}</span>
         </div>
         {typeof index === "number" ? (
-          <span className="mono text-[10px] text-[#454545]">
+          <span className="mono text-xs text-muted">
             {String(index + 1).padStart(2, "0")}
           </span>
         ) : null}
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4 pt-4">
         <Link href={`/roadmaps/${roadmap.slug}`}>
-          <h2 className="text-[20px] font-medium leading-[1.15] tracking-[-0.02em]">
-            {roadmap.title}
-          </h2>
+          <h2 className="h2">{roadmap.title}</h2>
         </Link>
-        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
           {roadmap.description}
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-[#777]">
+        {showAudience ? (
+          <p className="mt-3 border-l border-line pl-3 text-sm leading-relaxed text-muted">
+            <span className="text-white">Who it is for: </span>
+            {roadmap.audience}
+          </p>
+        ) : null}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5">
             <Layers3 size={12} /> {roadmap.moduleCount} modules
           </span>
@@ -54,7 +62,7 @@ export function RoadmapCard({
         </div>
         {progress ? (
           <div className="mt-4">
-            <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted">
+            <div className="mb-1.5 flex items-center justify-between text-xs text-muted">
               <span>
                 {progress.completed} of {progress.total} complete
               </span>
@@ -65,14 +73,14 @@ export function RoadmapCard({
             </div>
           </div>
         ) : null}
-        <div className="mt-auto flex items-center justify-between pt-5">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <Link
             href={`/roadmaps/${roadmap.slug}`}
-            className="inline-flex items-center gap-1.5 text-[12px] text-white transition-colors hover:text-muted"
+            className="inline-flex items-center gap-1.5 text-sm text-white transition-colors hover:text-muted"
           >
-            Open roadmap <ArrowRight size={13} />
+            {ctaLabel} <ArrowRight size={14} />
           </Link>
-          <span className="text-[11px] text-[#555]">Complete curriculum</span>
+          <span className="text-xs text-muted">Complete curriculum</span>
         </div>
       </div>
     </article>

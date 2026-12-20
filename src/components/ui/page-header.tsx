@@ -22,7 +22,7 @@ export function PageHeader({
           {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
           <h1 className="h1">{title}</h1>
           {description ? (
-            <div className="mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
+            <div className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
               {description}
             </div>
           ) : null}
@@ -54,15 +54,15 @@ export function SectionHeading({
       )}
     >
       <div>
-        <h2 className="text-[19px] font-medium tracking-[-0.02em]">{title}</h2>
+        <h2 className="h2">{title}</h2>
         {description ? (
-          <p className="mt-1 text-[13px] text-muted">{description}</p>
+          <p className="mt-1 text-sm text-muted">{description}</p>
         ) : null}
       </div>
       {href ? (
         <Link
           href={href}
-          className="shrink-0 text-[12px] text-muted transition-colors hover:text-white"
+          className="shrink-0 text-xs text-muted transition-colors hover:text-white"
         >
           {hrefLabel} →
         </Link>

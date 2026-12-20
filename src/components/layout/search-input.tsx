@@ -62,9 +62,9 @@ export function SearchInput({
           placeholder={placeholder}
           aria-label="Search Monarch"
           autoFocus={autoFocus}
-          className={`w-full bg-transparent text-white outline-none placeholder:text-[#666] ${large ? "text-[14px]" : "text-[13px]"}`}
+          className={`w-full bg-transparent text-white outline-none placeholder:text-muted ${large ? "text-sm" : "text-sm"}`}
         />
-        <kbd className="hidden shrink-0 rounded border border-[#2a2a2a] px-1.5 py-0.5 font-sans text-[10px] text-[#666] md:inline">
+        <kbd className="hidden shrink-0 rounded border border-[#2a2a2a] px-1.5 py-0.5 font-sans text-xs text-muted md:inline">
           /
         </kbd>
       </label>

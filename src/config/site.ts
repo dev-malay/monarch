@@ -12,7 +12,6 @@ export const primaryNav = [
   { href: "/library", label: "Library" },
   { href: "/github", label: "GitHub" },
   { href: "/videos", label: "Videos" },
-  { href: "/companies", label: "Companies" },
 ] as const;
 
 export const secondaryNav = [
@@ -36,7 +35,6 @@ export const footerGroups = [
     title: "Discover",
     links: [
       { href: "/github", label: "GitHub repositories" },
-      { href: "/companies", label: "AI companies" },
       { href: "/blog", label: "Field notes" },
       { href: "/compare", label: "Comparisons" },
     ],
@@ -90,17 +88,7 @@ export const difficulties = [
   { value: "advanced", label: "Advanced" },
 ] as const;
 
-export const companyCategories = [
-  { value: "foundation_models", label: "Foundation models" },
-  { value: "infrastructure", label: "AI infrastructure" },
-  { value: "developer_tools", label: "Developer tools" },
-  { value: "agent_platforms", label: "Agent platforms" },
-  { value: "applications", label: "AI applications" },
-  { value: "research", label: "Research organizations" },
-] as const;
-
 export type LanguagePreference = (typeof languageOptions)[number]["value"];
 export type ResourceType = (typeof resourceTypes)[number]["value"];
 export type Difficulty = (typeof difficulties)[number]["value"];
-export type CompanyCategory = (typeof companyCategories)[number]["value"];
 export type Stage = (typeof stages)[number]["value"];
