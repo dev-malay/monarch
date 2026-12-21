@@ -103,7 +103,7 @@ export default async function PublicProfilePage({
                         {item.roadmapTitle} · {formatDate(item.completedAt)}
                       </p>
                     </div>
-                    <ArrowUpRight size={14} className="shrink-0 text-muted group-hover:text-white" />
+                    <ArrowUpRight size={14} className="shrink-0 text-muted group-hover:text-accent" />
                   </Link>
                 </li>
               ))}
@@ -113,17 +113,17 @@ export default async function PublicProfilePage({
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
           <div className="card flex flex-col items-center p-6 text-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full border border-line bg-[#111] text-xl font-medium">
+            <span className="grid h-16 w-16 place-items-center rounded-full border border-line bg-accent-deepest text-xl font-medium text-accent-soft">
               {initials(data.profile.name)}
             </span>
             <p className="mt-3 text-base font-medium">{data.profile.name}</p>
             <p className="text-xs text-muted">@{data.profile.username}</p>
             <div className="mt-5 grid w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
-              <div className="bg-[#050505] px-3 py-3">
+              <div className="bg-card px-3 py-3">
                 <p className="text-xl font-medium">{data.stats.completedTopics}</p>
                 <p className="text-xs uppercase tracking-[0.12em] text-muted">Topics</p>
               </div>
-              <div className="bg-[#050505] px-3 py-3">
+              <div className="bg-card px-3 py-3">
                 <p className="text-xl font-medium">{data.stats.roadmapsStarted}</p>
                 <p className="text-xs uppercase tracking-[0.12em] text-muted">Roadmaps</p>
               </div>

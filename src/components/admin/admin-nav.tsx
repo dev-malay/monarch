@@ -42,10 +42,10 @@ export function AdminNav() {
               "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
               active
                 ? "bg-card-hover text-white"
-                : "text-muted hover:bg-card-hover hover:text-white",
+                : "text-muted hover:bg-card-hover hover:text-accent",
             )}
           >
-            <Icon size={14} className={active ? "text-white" : "text-muted"} />
+            <Icon size={14} className={active ? "text-accent" : "text-muted"} />
             {item.label}
           </Link>
         );
@@ -53,7 +53,7 @@ export function AdminNav() {
       <div className="!mt-4 border-t border-line pt-3">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-white"
+          className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
         >
           <FileText size={14} className="text-muted" />
           View site

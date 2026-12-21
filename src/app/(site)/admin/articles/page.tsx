@@ -99,7 +99,7 @@ export default async function AdminArticlesPage({
           Filter
         </button>
         {q || status !== "all" ? (
-          <Link href="/admin/articles" className="text-xs text-muted hover:text-white">
+          <Link href="/admin/articles" className="text-xs text-muted hover:text-accent">
             Reset
           </Link>
         ) : null}
@@ -108,7 +108,7 @@ export default async function AdminArticlesPage({
       <div className="overflow-hidden rounded-[10px] border border-line">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left">
-            <thead className="border-b border-line bg-[#070707] text-xs uppercase tracking-[0.12em] text-muted">
+            <thead className="border-b border-line bg-card text-xs uppercase tracking-[0.12em] text-muted">
               <tr>
                 <th className="px-3 py-2.5 font-normal">Article</th>
                 <th className="px-3 py-2.5 font-normal">Kind</th>
@@ -119,7 +119,7 @@ export default async function AdminArticlesPage({
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map((row) => (
-                <tr key={row.id} className="align-top hover:bg-[#090909]">
+                <tr key={row.id} className="align-top hover:bg-card-hover">
                   <td className="px-3 py-3">
                     <Link href={`/admin/articles/${row.id}`} className="group block">
                       <span className="block max-w-[380px] truncate text-sm text-white group-hover:text-muted">
@@ -137,8 +137,8 @@ export default async function AdminArticlesPage({
                     <span
                       className={`inline-flex rounded border px-1.5 py-0.5 text-xs ${
                         row.published
-                          ? "border-[#243c2a] text-[#a9d7b5]"
-                          : "border-[#3a3124] text-[#d7c7a9]"
+                          ? "border-[#2c3860] bg-[#202024] text-[#a3b3ff]"
+                          : "border-[#262629] text-[#a3a3ab]"
                       }`}
                     >
                       {row.published ? "Published" : "Draft"}
@@ -160,7 +160,7 @@ export default async function AdminArticlesPage({
                         <Link
                           href={`/blog/${row.slug}`}
                           target="_blank"
-                          className="inline-flex items-center gap-1 text-muted hover:text-white"
+                          className="inline-flex items-center gap-1 text-muted hover:text-accent"
                         >
                           View <ArrowUpRight size={11} />
                         </Link>

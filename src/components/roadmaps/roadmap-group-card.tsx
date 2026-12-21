@@ -50,7 +50,7 @@ export function RoadmapGroupCard({
           <span>{difficultyRange(roadmaps)}</span>
         </div>
         {typeof index === "number" ? (
-          <span className="mono text-xs text-muted">
+          <span className="mono text-xs text-accent">
             {String(index + 1).padStart(2, "0")}
           </span>
         ) : null}
@@ -110,7 +110,7 @@ export function RoadmapGroupCard({
                 </span>
                 <ArrowUpRight
                   size={14}
-                  className="shrink-0 text-muted transition-colors group-hover/track:text-white"
+                  className="shrink-0 text-muted transition-colors group-hover/track:text-accent"
                 />
               </Link>
             );

@@ -41,7 +41,7 @@ export default async function ArticlePage({
     <>
       <div className="border-b border-line">
         <div className="shell-wide flex items-center gap-2 py-3 text-xs text-muted">
-          <Link href={section.path} className="transition-colors hover:text-white">
+          <Link href={section.path} className="transition-colors hover:text-accent">
             {section.label}
           </Link>
           <span className="text-line-strong">/</span>
@@ -100,7 +100,7 @@ export default async function ArticlePage({
               <div className="border-t border-line pt-4">
                 <Link
                   href={section.path}
-                  className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-accent"
                 >
                   <ArrowLeft size={12} /> Back to {section.label.toLowerCase()}
                 </Link>
@@ -138,7 +138,7 @@ export default async function ArticlePage({
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
                     {related.excerpt}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs text-muted group-hover:text-white">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs text-muted group-hover:text-accent">
                     Read <ArrowUpRight size={11} />
                   </span>
                 </Link>

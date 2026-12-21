@@ -30,7 +30,7 @@ export default async function OwnProfilePage() {
         }
       />
       <div className="shell-wide py-10 md:py-12">
-        <div className="flex flex-col items-center rounded-[10px] border border-dashed border-[#2d2d2d] px-6 py-16 text-center">
+        <div className="flex flex-col items-center rounded-[10px] border border-dashed border-line px-6 py-16 text-center">
           <UserRound size={26} className="text-muted" />
           <h2 className="h2 mt-4">No username yet</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">

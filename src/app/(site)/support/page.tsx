@@ -42,7 +42,7 @@ export default function SupportPage() {
                   <Mail size={13} /> Email a correction
                 </a>
               ) : (
-                <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-xs text-muted">
+                <p className="rounded-md border border-dashed border-line px-3 py-2.5 text-xs text-muted">
                   Email support is not configured for this deployment. If you
                   run Monarch, set <span className="mono">SUPPORT_EMAIL</span>.
                 </p>
@@ -82,7 +82,7 @@ export default function SupportPage() {
               ) : null}
             </div>
             {!hasChannels ? (
-              <p className="mt-4 rounded-md border border-dashed border-[#2d2d2d] px-3 py-2.5 text-xs leading-relaxed text-muted">
+              <p className="mt-4 rounded-md border border-dashed border-line px-3 py-2.5 text-xs leading-relaxed text-muted">
                 Support links are not configured for this deployment. Set{" "}
                 <span className="mono">SUPPORT_EMAIL</span>,{" "}
                 <span className="mono">GITHUB_SPONSORS_URL</span>, or{" "}

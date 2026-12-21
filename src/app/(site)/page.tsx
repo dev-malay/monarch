@@ -33,7 +33,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-line">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_92%_at_72%_45%,rgba(244,240,232,0.06),transparent_72%),radial-gradient(46%_74%_at_42%_52%,rgba(223,229,226,0.03),transparent_78%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_92%_at_72%_45%,rgba(147,165,245,0.075),transparent_72%),radial-gradient(46%_74%_at_42%_52%,rgba(106,127,214,0.045),transparent_78%)]"
         />
         <div className="shell-wide py-12 md:py-16 xl:py-12">
           <div className="grid gap-10 xl:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] xl:items-stretch xl:gap-10 2xl:gap-12">
@@ -63,16 +63,16 @@ export default async function HomePage() {
                 />
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
                   <span>Try</span>
-                  <Link href="/search?q=agents" className="transition-colors hover:text-white">
+                  <Link href="/search?q=agents" className="transition-colors hover:text-accent">
                     agents
                   </Link>
-                  <Link href="/search?q=rag" className="transition-colors hover:text-white">
+                  <Link href="/search?q=rag" className="transition-colors hover:text-accent">
                     RAG
                   </Link>
-                  <Link href="/search?q=evaluation" className="transition-colors hover:text-white">
+                  <Link href="/search?q=evaluation" className="transition-colors hover:text-accent">
                     evaluation
                   </Link>
-                  <Link href="/search?q=vllm" className="transition-colors hover:text-white">
+                  <Link href="/search?q=vllm" className="transition-colors hover:text-accent">
                     vLLM
                   </Link>
                 </div>
@@ -150,7 +150,7 @@ export default async function HomePage() {
             },
           ].map((principle) => (
             <div key={principle.number}>
-              <p className="mono text-xs text-muted">{principle.number}</p>
+              <p className="mono text-xs text-accent">{principle.number}</p>
               <h3 className="h3 mt-3">{principle.title}</h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {principle.body}

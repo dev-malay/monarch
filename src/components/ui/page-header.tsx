@@ -62,7 +62,7 @@ export function SectionHeading({
       {href ? (
         <Link
           href={href}
-          className="shrink-0 text-xs text-muted transition-colors hover:text-white"
+          className="shrink-0 text-xs text-muted transition-colors hover:text-accent"
         >
           {hrefLabel} →
         </Link>

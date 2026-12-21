@@ -36,7 +36,7 @@ export function DeleteButton({
       <button
         type="button"
         onClick={() => setConfirming(false)}
-        className="text-xs text-muted hover:text-white"
+        className="text-xs text-muted hover:text-accent"
       >
         Cancel
       </button>

@@ -58,9 +58,9 @@ export function UserMenu({ user }: { user: HeaderUser }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1.5 rounded-full border border-line pl-0.5 pr-2 transition-colors hover:border-[#4a4a4a]"
+        className="flex h-8 items-center gap-1.5 rounded-full border border-line pl-0.5 pr-2 transition-colors hover:border-accent-deep"
       >
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-[#1c1c1c] text-xs font-medium text-white">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-deepest text-xs font-medium text-accent-soft">
           {initials(user.name || user.email)}
         </span>
         <ChevronDown
@@ -71,7 +71,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] w-56 overflow-hidden rounded-lg border border-line bg-[#080808] p-1 shadow-2xl shadow-black"
+          className="absolute right-0 top-[calc(100%+8px)] w-56 overflow-hidden rounded-lg border border-line bg-card p-1 shadow-2xl shadow-black"
         >
           <div className="border-b border-line px-3 py-2.5">
             <p className="truncate text-sm font-medium">{user.name}</p>
@@ -104,7 +104,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
             type="button"
             role="menuitem"
             onClick={signOut}
-            className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-muted transition-colors hover:bg-card-hover hover:text-white"
+            className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
           >
             <LogOut size={14} />
             Sign out
@@ -131,7 +131,7 @@ function MenuLink({
       href={href}
       role="menuitem"
       onClick={onClick}
-      className="flex items-center gap-2.5 rounded px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-white"
+      className="flex items-center gap-2.5 rounded px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
     >
       {icon}
       {children}

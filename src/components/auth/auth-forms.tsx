@@ -49,7 +49,7 @@ function PasswordInput({
         type="button"
         onClick={() => setVisible((value) => !value)}
         aria-label={visible ? "Hide password" : "Show password"}
-        className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-muted transition-colors hover:text-white"
+        className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-muted transition-colors hover:text-accent"
       >
         {visible ? <EyeOff size={14} /> : <Eye size={14} />}
       </button>
@@ -156,7 +156,7 @@ export function SignInForm({
               </label>
               <Link
                 href="/forgot-password"
-                className="mb-1.5 text-xs text-muted transition-colors hover:text-white"
+                className="mb-1.5 text-xs text-muted transition-colors hover:text-accent"
               >
                 Forgot?
               </Link>
@@ -180,7 +180,7 @@ export function SignInForm({
         New here?{" "}
         <Link
           href={`/sign-up${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="text-white underline decoration-[#555] underline-offset-4"
+          className="text-white underline decoration-accent-mid underline-offset-4"
         >
           Create an account
         </Link>
@@ -278,7 +278,7 @@ export function SignUpForm({ next }: { next: string }) {
         Already have an account?{" "}
         <Link
           href={`/sign-in${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="text-white underline decoration-[#555] underline-offset-4"
+          className="text-white underline decoration-accent-mid underline-offset-4"
         >
           Sign in
         </Link>
@@ -360,7 +360,7 @@ export function ForgotPasswordForm() {
         </button>
       </form>
       <p className="mt-6 text-center text-xs text-muted">
-        <Link href="/sign-in" className="text-white underline decoration-[#555] underline-offset-4">
+        <Link href="/sign-in" className="text-white underline decoration-accent-mid underline-offset-4">
           Back to sign in
         </Link>
       </p>

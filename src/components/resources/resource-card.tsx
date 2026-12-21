@@ -81,7 +81,7 @@ export function ResourceCard({
             rel="noopener noreferrer"
             aria-label={`Open ${resource.title} at its source`}
             title="Open at source"
-            className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted transition-colors hover:bg-[#1a1a1a] hover:text-white"
+            className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted transition-colors hover:bg-[#2c3860] hover:text-accent-soft"
           >
             <ArrowUpRight size={13} />
           </a>

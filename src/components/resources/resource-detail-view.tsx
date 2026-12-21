@@ -56,7 +56,7 @@ export async function ResourceDetailView({
     <>
       <div className="border-b border-line">
         <div className="shell-wide flex items-center gap-2 py-3 text-xs text-muted">
-          <Link href={breadcrumbHref} className="transition-colors hover:text-white">
+          <Link href={breadcrumbHref} className="transition-colors hover:text-accent">
             {breadcrumb}
           </Link>
           <span className="text-line-strong">/</span>
@@ -218,7 +218,7 @@ export async function ResourceDetailView({
                       className="group flex items-center justify-between gap-4 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm transition-colors group-hover:text-white">
+                        <p className="truncate text-sm transition-colors group-hover:text-accent">
                           {topic.title}
                         </p>
                         <p className="mt-0.5 text-xs text-muted">
@@ -244,7 +244,7 @@ export async function ResourceDetailView({
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 break-all text-xs text-muted underline decoration-[#444] underline-offset-4 transition-colors hover:text-white"
+                  className="mt-3 inline-flex items-center gap-1.5 break-all text-xs text-muted underline decoration-accent-mid underline-offset-4 transition-colors hover:text-accent"
                 >
                   {resource.url.replace(/^https?:\/\//, "")} <ExternalLink size={10} />
                 </a>
@@ -277,7 +277,7 @@ export async function ResourceDetailView({
                     {resource.githubTopics.slice(0, 12).map((topic) => (
                       <span
                         key={topic}
-                        className="rounded bg-[#151515] px-1.5 py-0.5 text-xs text-muted"
+                        className="rounded bg-[#202024] px-1.5 py-0.5 text-xs text-muted"
                       >
                         {topic}
                       </span>
@@ -288,7 +288,7 @@ export async function ResourceDetailView({
 
               <Link
                 href={breadcrumbHref}
-                className="flex items-center gap-2 rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
+                className="flex items-center gap-2 rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-accent-deep hover:text-accent"
               >
                 <BookOpen size={13} /> Back to {breadcrumb.toLowerCase()}
               </Link>

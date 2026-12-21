@@ -26,7 +26,7 @@ export function RoadmapGroupView({
     <>
       <div className="border-b border-line">
         <div className="shell-wide py-3 text-xs text-muted">
-          <Link href="/roadmaps" className="transition-colors hover:text-white">
+          <Link href="/roadmaps" className="transition-colors hover:text-accent">
             Roadmaps
           </Link>
           <span className="mx-2 text-muted">/</span>
@@ -101,7 +101,7 @@ export function RoadmapGroupView({
                     <li key={track.id}>
                       <Link
                         href={`#track-${track.slug}`}
-                        className="flex items-center justify-between gap-3 text-sm text-muted transition-colors hover:text-white"
+                        className="flex items-center justify-between gap-3 text-sm text-muted transition-colors hover:text-accent"
                       >
                         <span className="truncate">{track.title}</span>
                         <ArrowRight size={13} className="shrink-0" />

@@ -21,6 +21,13 @@ import { formatDate, relativeTime } from "@/lib/format";
 import { getDashboardData } from "@/services/progress";
 import { listRoadmaps } from "@/services/roadmaps";
 
+const ACTIVITY_BAR_CLASSES = [
+  "bg-[#2c3860]",
+  "bg-[#43549b]",
+  "bg-[#6a7fd6]",
+  "bg-[#a3b3ff]",
+] as const;
+
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Your Monarch progress, saved resources, and next topics.",
@@ -102,11 +109,11 @@ export default async function DashboardPage() {
               <Link
                 key={stat.label}
                 href={stat.href}
-                className="group bg-[#050505] px-4 py-4 transition-colors hover:bg-card-hover"
+                className="group bg-card px-4 py-4 transition-colors hover:bg-card-hover"
               >
                 <div className="flex items-center justify-between">
                   <span className="eyebrow">{stat.label}</span>
-                  <Icon size={13} className="text-muted transition-colors group-hover:text-white" />
+                  <Icon size={13} className="text-muted transition-colors group-hover:text-accent" />
                 </div>
                 <p className="mt-3 text-3xl font-medium leading-none tracking-tight">
                   {stat.value}
@@ -178,7 +185,7 @@ export default async function DashboardPage() {
                         )}
                         <Link
                           href={`/roadmaps/${roadmap.slug}`}
-                          className="text-xs text-muted transition-colors hover:text-white"
+                          className="text-xs text-muted transition-colors hover:text-accent"
                         >
                           Open path
                         </Link>
@@ -197,24 +204,30 @@ export default async function DashboardPage() {
                 <span className="mono text-xs text-muted">{data.streak} day streak</span>
               </div>
               <div className="mt-4 flex h-28 items-end gap-2">
-                {data.activity.map((day) => (
-                  <div key={day.label} className="flex flex-1 flex-col items-center gap-2">
-                    <div className="relative flex h-20 w-full items-end rounded-sm bg-[#111]">
-                      <div
-                        className={`w-full rounded-sm ${
-                          day.count > 0 ? "bg-white" : "bg-[#1d1d1d]"
-                        }`}
-                        style={{
-                          height: `${day.count === 0 ? 4 : Math.max(10, (day.count / maxActivity) * 100)}%`,
-                        }}
-                        title={`${day.count} topic${day.count === 1 ? "" : "s"} completed`}
-                      />
+                {data.activity.map((day) => {
+                  const level =
+                    day.count === 0
+                      ? 1
+                      : Math.min(4, Math.ceil((day.count / maxActivity) * 4));
+                  const barClass =
+                    ACTIVITY_BAR_CLASSES[level - 1] ?? ACTIVITY_BAR_CLASSES[0];
+                  return (
+                    <div key={day.label} className="flex flex-1 flex-col items-center gap-2">
+                      <div className="relative flex h-20 w-full items-end rounded-sm bg-[#202024]">
+                        <div
+                          className={`w-full rounded-sm ${barClass}`}
+                          style={{
+                            height: `${day.count === 0 ? 4 : Math.max(10, (day.count / maxActivity) * 100)}%`,
+                          }}
+                          title={`${day.count} topic${day.count === 1 ? "" : "s"} completed`}
+                        />
+                      </div>
+                      <span className="text-xs uppercase tracking-[0.12em] text-muted">
+                        {day.label.slice(0, 2)}
+                      </span>
                     </div>
-                    <span className="text-xs uppercase tracking-[0.12em] text-muted">
-                      {day.label.slice(0, 2)}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               <p className="mt-3 text-xs leading-relaxed text-muted">
                 A streak counts consecutive days with at least one completed topic.
@@ -224,7 +237,7 @@ export default async function DashboardPage() {
             <div className="card p-4">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <h2 className="h3">Recently completed</h2>
-                <Link href="/bookmarks" className="text-xs text-muted hover:text-white">
+                <Link href="/bookmarks" className="text-xs text-muted hover:text-accent">
                   Saved
                 </Link>
               </div>
@@ -274,7 +287,7 @@ export default async function DashboardPage() {
             <Layers3 size={13} className="text-muted" />
             {data.stats.availableRoadmaps} published roadmaps
           </span>
-          <Link href="/library" className="inline-flex items-center gap-1.5 hover:text-white">
+          <Link href="/library" className="inline-flex items-center gap-1.5 hover:text-accent">
             <Library size={13} /> Browse the resource library <ArrowRight size={12} />
           </Link>
         </div>

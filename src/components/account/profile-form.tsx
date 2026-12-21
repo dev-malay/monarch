@@ -64,7 +64,7 @@ export function ProfileForm({
             Username
           </label>
           <div className="flex items-center">
-            <span className="grid h-9 place-items-center rounded-l-lg border border-r-0 border-line bg-[#0b0b0b] px-2.5 text-xs text-muted">
+            <span className="grid h-9 place-items-center rounded-l-lg border border-r-0 border-line bg-card px-2.5 text-xs text-muted">
               /u/
             </span>
             <input

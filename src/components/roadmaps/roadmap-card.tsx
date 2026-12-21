@@ -33,7 +33,7 @@ export function RoadmapCard({
           <span>{roadmap.estimatedDuration}</span>
         </div>
         {typeof index === "number" ? (
-          <span className="mono text-xs text-muted">
+          <span className="mono text-xs text-accent">
             {String(index + 1).padStart(2, "0")}
           </span>
         ) : null}

@@ -42,7 +42,7 @@ export function CheckboxField({
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="mt-0.5 h-3.5 w-3.5 accent-white"
+        className="mt-0.5 h-3.5 w-3.5 accent-[#93a5f5]"
       />
       <span>
         <span className="block text-sm text-white">{label}</span>

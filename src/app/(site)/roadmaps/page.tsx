@@ -46,7 +46,7 @@ export default async function RoadmapsPage() {
             <p className="text-sm text-muted">
               <Link
                 href="/sign-in?next=/roadmaps"
-                className="text-white underline decoration-[#666] underline-offset-4"
+                className="text-white underline decoration-accent-mid underline-offset-4"
               >
                 Sign in
               </Link>{" "}

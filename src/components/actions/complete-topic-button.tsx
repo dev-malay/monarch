@@ -67,8 +67,8 @@ export function CompleteTopicButton({
       className={cn(
         "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors",
         completed
-          ? "border-[#314a37] bg-[#0c150e] text-[#b7d8bf] hover:bg-[#111c13]"
-          : "border-line text-muted hover:border-[#4a4a4a] hover:text-white",
+          ? "border-[#43549b] bg-[#202024] text-[#a3b3ff] hover:bg-[#2c3860]"
+          : "border-line text-muted hover:border-accent-deep hover:text-accent",
         pending && "opacity-60",
         className,
       )}

@@ -42,7 +42,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                   href={item.href}
                   className={cn(
                     "rounded-md px-2.5 py-1.5 text-sm transition-colors",
-                    active ? "text-white" : "text-muted hover:text-white",
+                    active ? "text-white" : "text-muted hover:text-accent",
                   )}
                 >
                   {item.label}
@@ -57,7 +57,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           <Link
             href="/search"
             aria-label="Search"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-[#4a4a4a] hover:text-white md:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-accent-deep hover:text-accent md:hidden"
           >
             <Search size={15} />
           </Link>
@@ -77,7 +77,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             type="button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-white lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-accent-deep hover:text-accent lg:hidden"
             onClick={() => setMobileOpen((value) => !value)}
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
@@ -95,7 +95,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="border-b border-line py-3 text-lg text-white"
+                  className="border-b border-line py-3 text-lg text-white transition-colors hover:text-accent"
                 >
                   {item.label}
                 </Link>
@@ -107,7 +107,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="border-b border-line py-3 text-base text-muted"
+                  className="border-b border-line py-3 text-base text-muted transition-colors hover:text-accent"
                 >
                   {item.label}
                 </Link>

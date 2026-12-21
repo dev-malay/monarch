@@ -22,14 +22,14 @@ export function ArticleCard({
       <Link
         href={`/blog/${article.slug}`}
         className={cn(
-          "relative block overflow-hidden border-b border-line bg-[#080808]",
+          "relative block overflow-hidden border-b border-line bg-card",
           featured ? "md:w-[46%] md:border-b-0 md:border-r" : "",
         )}
       >
         <div className={cn("cover-grid relative", featured ? "h-full min-h-[210px]" : "aspect-[16/9]")}>
           <div className="absolute inset-0 flex flex-col justify-between p-4">
             <span className="eyebrow">{articleKindLabel(article.kind)}</span>
-            <span className="text-4xl font-medium leading-none tracking-tight text-white/[0.08]">
+            <span className="text-4xl font-medium leading-none tracking-tight text-[rgba(147,165,245,0.10)]">
               {article.category.slice(0, 2).toUpperCase()}
             </span>
             <span className="text-xs uppercase tracking-[0.12em] text-muted">
@@ -67,7 +67,7 @@ export function ArticleCard({
           <Link
             href={`/blog/${article.slug}`}
             aria-label={`Read ${article.title}`}
-            className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:border-[#4a4a4a] hover:text-white"
+            className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:border-accent-deep hover:text-accent"
           >
             <ArrowUpRight size={13} />
           </Link>

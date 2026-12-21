@@ -65,7 +65,7 @@ export function ResourceCover({
 
   if (thumbnail) {
     return (
-      <div className="relative aspect-video overflow-hidden border-b border-line bg-[#0b0b0b]">
+      <div className="relative aspect-video overflow-hidden border-b border-line bg-card">
         <Image
           src={thumbnail}
           alt=""
@@ -83,14 +83,14 @@ export function ResourceCover({
   }
 
   return (
-    <div className="relative aspect-video overflow-hidden border-b border-line bg-[#070707]">
+    <div className="relative aspect-video overflow-hidden border-b border-line bg-card">
       <div className="cover-grid absolute inset-0 opacity-70" />
       <div
-        className="absolute -right-7 -top-9 h-36 w-36 rounded-full border border-white/[0.055]"
+        className="absolute -right-7 -top-9 h-36 w-36 rounded-full border border-[rgba(147,165,245,0.10)]"
         style={{ transform: `translate(${seed % 21}px, ${seed % 13}px)` }}
       />
       <div
-        className="absolute -bottom-12 -left-10 h-40 w-40 rounded-full border border-white/[0.04]"
+        className="absolute -bottom-12 -left-10 h-40 w-40 rounded-full border border-[rgba(147,165,245,0.06)]"
         aria-hidden
       />
       <div className="absolute inset-0 flex flex-col justify-between p-3.5">

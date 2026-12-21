@@ -81,7 +81,7 @@ export default async function TestimonialsPage({
                             href={testimonial.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline decoration-[#444] underline-offset-4 hover:text-white"
+                            className="underline decoration-accent-mid underline-offset-4 hover:text-accent"
                           >
                             source
                           </a>

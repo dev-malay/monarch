@@ -115,7 +115,7 @@ export default async function SearchPage({
                     <Link
                       key={item.query}
                       href={`/search?q=${encodeURIComponent(item.query)}`}
-                      className="flex items-center justify-between py-2.5 text-sm text-muted transition-colors hover:text-white"
+                      className="flex items-center justify-between py-2.5 text-sm text-muted transition-colors hover:text-accent"
                     >
                       {item.query} <ArrowRight size={12} />
                     </Link>
@@ -282,7 +282,7 @@ export default async function SearchPage({
                 </div>
                 <Link
                   href="/library"
-                  className="flex items-center justify-between rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-[#4a4a4a] hover:text-white"
+                  className="flex items-center justify-between rounded-[10px] border border-line px-3 py-2.5 text-xs text-muted transition-colors hover:border-accent-deep hover:text-accent"
                 >
                   Browse by category <ArrowRight size={12} />
                 </Link>
@@ -313,7 +313,7 @@ function Group({
           {icon} {title}
         </h2>
         {href ? (
-          <Link href={href} className="text-xs text-muted hover:text-white">
+          <Link href={href} className="text-xs text-muted hover:text-accent">
             Browse
           </Link>
         ) : null}

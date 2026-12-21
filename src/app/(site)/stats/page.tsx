@@ -74,7 +74,7 @@ export default async function StatsPage() {
                   href={`/roadmaps/${roadmap.slug}`}
                   className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
-                  <span className="truncate text-muted transition-colors hover:text-white">
+                  <span className="truncate text-muted transition-colors hover:text-accent">
                     {roadmap.title}
                   </span>
                   <span className="shrink-0 text-xs text-muted">
@@ -100,7 +100,7 @@ export default async function StatsPage() {
                   href={`/library?category=${category.slug}`}
                   className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
-                  <span className="truncate text-muted transition-colors hover:text-white">
+                  <span className="truncate text-muted transition-colors hover:text-accent">
                     {category.name}
                   </span>
                   <span className="mono text-xs text-muted">{category.count}</span>

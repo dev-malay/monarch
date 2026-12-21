@@ -69,7 +69,7 @@ export default async function AdminTestimonialsPage({
       <section>
         <div className="mb-3 flex items-center justify-between border-b border-line pb-3">
           <h2 className="h2">Awaiting review ({pending.length})</h2>
-          <Link href="/testimonials" className="text-xs text-muted hover:text-white">
+          <Link href="/testimonials" className="text-xs text-muted hover:text-accent">
             Public page
           </Link>
         </div>
@@ -89,7 +89,7 @@ export default async function AdminTestimonialsPage({
                       submitted {formatDate(item.createdAt)}
                     </p>
                   </div>
-                  <span className="rounded border border-[#3a3124] px-1.5 py-0.5 text-xs text-[#d7c7a9]">
+                  <span className="rounded border border-[#262629] px-1.5 py-0.5 text-xs text-[#a3a3ab]">
                     Pending
                   </span>
                 </div>
@@ -101,7 +101,7 @@ export default async function AdminTestimonialsPage({
                     href={item.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-white"
+                    className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-accent"
                   >
                     Verify source <ArrowUpRight size={11} />
                   </a>

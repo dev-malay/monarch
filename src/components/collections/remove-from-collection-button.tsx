@@ -24,7 +24,7 @@ export function RemoveFromCollectionButton({
       disabled={pending}
       aria-label={`Remove ${title} from this collection`}
       title="Remove from collection"
-      className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-md border border-line bg-black/80 text-muted backdrop-blur transition-colors hover:border-[#4a4a4a] hover:text-white disabled:opacity-50"
+      className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-md border border-line bg-black/80 text-muted backdrop-blur transition-colors hover:border-accent-deep hover:text-accent disabled:opacity-50"
       onClick={() => {
         startTransition(async () => {
           const result = await removeFromCollectionAction(collectionId, resourceId);

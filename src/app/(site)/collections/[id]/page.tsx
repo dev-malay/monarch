@@ -61,11 +61,11 @@ export default async function CollectionDetailPage({
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
           <Link
             href="/collections"
-            className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-accent"
           >
             <ArrowLeft size={13} /> All collections
           </Link>
-          <Link href="/library" className="text-xs text-muted hover:text-white">
+          <Link href="/library" className="text-xs text-muted hover:text-accent">
             Add from the library →
           </Link>
         </div>

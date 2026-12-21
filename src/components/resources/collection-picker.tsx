@@ -112,7 +112,7 @@ export function CollectionPicker({
             role="dialog"
             aria-modal="true"
             aria-label="Add to collection"
-            className="w-full max-w-md rounded-xl border border-line bg-[#080808] shadow-2xl shadow-black"
+            className="w-full max-w-md rounded-xl border border-line bg-card shadow-2xl shadow-black"
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>

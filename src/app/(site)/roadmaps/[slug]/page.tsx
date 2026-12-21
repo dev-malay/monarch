@@ -84,7 +84,7 @@ export default async function RoadmapDetailPage({
     <>
       <div className="border-b border-line">
         <div className="shell-wide py-3 text-xs text-muted">
-          <Link href="/roadmaps" className="transition-colors hover:text-white">
+          <Link href="/roadmaps" className="transition-colors hover:text-accent">
             Roadmaps
           </Link>
           <span className="mx-2 text-line-strong">/</span>
@@ -160,7 +160,7 @@ export default async function RoadmapDetailPage({
                 <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
                   <Link
                     href={`/sign-in?next=/roadmaps/${data.roadmap.slug}`}
-                    className="text-white underline decoration-[#555] underline-offset-4"
+                    className="text-white underline decoration-accent-mid underline-offset-4"
                   >
                     Sign in
                   </Link>{" "}
@@ -182,7 +182,7 @@ export default async function RoadmapDetailPage({
                   <a
                     key={module.id}
                     href={`#module-${module.id}`}
-                    className="block border-l border-transparent py-2 pl-3 text-sm text-muted transition-colors hover:border-white hover:text-white"
+                    className="block border-l border-transparent py-2 pl-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
                   >
                     <span className="mono mr-1.5 text-xs text-muted">
                       {String(index + 1).padStart(2, "0")}
@@ -229,7 +229,7 @@ export default async function RoadmapDetailPage({
                       <span
                         className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs ${
                           topic.completed
-                            ? "border-[#314a37] bg-[#0c150e] text-[#b7d8bf]"
+                            ? "border-[#43549b] bg-[#202024] text-[#a3b3ff]"
                             : "border-line text-muted"
                         }`}
                       >
@@ -263,7 +263,7 @@ export default async function RoadmapDetailPage({
                       <Link
                         href={`/topics/${topic.slug}`}
                         aria-label={`Open ${topic.title}`}
-                        className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded border border-line text-muted transition-colors group-hover:border-[#4a4a4a] group-hover:text-white"
+                        className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded border border-line text-muted transition-colors group-hover:border-accent-deep group-hover:text-accent"
                       >
                         <ArrowRight size={13} />
                       </Link>

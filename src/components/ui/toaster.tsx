@@ -10,9 +10,9 @@ export function Toaster() {
       closeButton
       toastOptions={{
         style: {
-          background: "#0a0a0a",
-          border: "1px solid #2a2a2a",
-          color: "#ffffff",
+          background: "#111113",
+          border: "1px solid #262629",
+          color: "#e8e8e4",
           borderRadius: "8px",
           fontSize: "13px",
         },

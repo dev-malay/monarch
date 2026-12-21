@@ -52,7 +52,7 @@ export function Pagination({
                 className={`grid h-8 min-w-8 place-items-center rounded-md border px-2 text-xs transition-colors ${
                   value === page
                     ? "border-white bg-white font-medium text-black"
-                    : "border-line text-muted hover:border-[#4a4a4a] hover:text-white"
+                    : "border-line text-muted hover:border-accent-deep hover:text-accent"
                 }`}
               >
                 {value}

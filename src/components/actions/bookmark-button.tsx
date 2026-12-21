@@ -59,8 +59,8 @@ export function BookmarkButton({
         "grid place-items-center rounded-md border transition-colors",
         compact ? "h-7 w-7" : "h-8 w-8",
         bookmarked
-          ? "border-white/40 bg-white text-black hover:bg-[#e8e8e8]"
-          : "border-line bg-black/75 text-muted backdrop-blur hover:border-[#4a4a4a] hover:text-white",
+          ? "border-white/40 bg-white text-black hover:bg-[#e8e8e4]"
+          : "border-line bg-black/75 text-muted backdrop-blur hover:border-accent-deep hover:text-accent",
         pending && "opacity-60",
         className,
       )}

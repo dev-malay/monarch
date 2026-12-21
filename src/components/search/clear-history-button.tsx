@@ -12,7 +12,7 @@ export function ClearSearchHistoryButton() {
     <button
       type="button"
       disabled={pending}
-      className="text-xs text-muted transition-colors hover:text-white disabled:opacity-50"
+      className="text-xs text-muted transition-colors hover:text-accent disabled:opacity-50"
       onClick={() => {
         startTransition(async () => {
           const result = await clearSearchHistoryAction();

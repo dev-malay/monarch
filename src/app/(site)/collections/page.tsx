@@ -74,7 +74,7 @@ export default async function CollectionsPage() {
                     </span>
                     <ArrowRight
                       size={13}
-                      className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                      className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                     />
                   </div>
                 </Link>

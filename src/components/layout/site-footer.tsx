@@ -21,7 +21,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-muted transition-colors hover:text-white"
+                    className="text-sm text-muted transition-colors hover:text-accent"
                   >
                     {link.label}
                   </Link>
@@ -35,13 +35,13 @@ export function SiteFooter() {
         <div className="shell-wide flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Monarch. Curated, not scraped.</p>
           <div className="flex items-center gap-5">
-            <Link href="/support" className="transition-colors hover:text-white">
+            <Link href="/support" className="transition-colors hover:text-accent">
               Support
             </Link>
-            <Link href="/faq" className="transition-colors hover:text-white">
+            <Link href="/faq" className="transition-colors hover:text-accent">
               FAQ
             </Link>
-            <Link href="/stats" className="transition-colors hover:text-white">
+            <Link href="/stats" className="transition-colors hover:text-accent">
               Statistics
             </Link>
           </div>

@@ -206,7 +206,7 @@ export function ResourceForm({
         <Link
           href={resource.url}
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-white"
+          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent"
         >
           Check the repository <ArrowUpRight size={12} />
         </Link>

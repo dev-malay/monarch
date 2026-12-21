@@ -39,7 +39,7 @@ export function AdminNotice({
       className={`mb-5 rounded-lg border px-3 py-2.5 text-sm ${
         error
           ? "border-[#4a2424] bg-[#150b0b] text-[#e7a5a5]"
-          : "border-[#243c2a] bg-[#0b140d] text-[#a9d7b5]"
+          : "border-[#43549b] bg-[#111113] text-[#a3b3ff]"
       }`}
     >
       {error ?? notice}

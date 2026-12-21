@@ -31,7 +31,7 @@ export default function SiteNotFound() {
       </div>
       <Link
         href="/"
-        className="mt-8 inline-flex items-center gap-1.5 text-xs text-muted hover:text-white"
+        className="mt-8 inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent"
       >
         Back to Monarch <ArrowRight size={12} />
       </Link>

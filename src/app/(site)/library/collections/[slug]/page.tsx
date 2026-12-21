@@ -43,7 +43,7 @@ export default async function FeaturedCollectionPage({
     <>
       <div className="border-b border-line">
         <div className="shell-wide flex items-center gap-2 py-3 text-xs text-muted">
-          <Link href="/library" className="transition-colors hover:text-white">
+          <Link href="/library" className="transition-colors hover:text-accent">
             Library
           </Link>
           <span className="text-line-strong">/</span>
@@ -63,7 +63,7 @@ export default async function FeaturedCollectionPage({
             </span>
             <Link
               href="/library"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
             >
               <ArrowLeft size={12} /> Back to library
             </Link>

@@ -142,7 +142,7 @@ export function ArticleForm({ article }: { article?: AdminArticleRecord }) {
         <Link
           href={`/blog/${article.slug}`}
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-white"
+          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent"
         >
           Open public article <ArrowUpRight size={12} />
         </Link>

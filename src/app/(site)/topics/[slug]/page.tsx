@@ -57,13 +57,13 @@ export default async function TopicPage({
       <div className="border-b border-line">
         <div className="shell-wide flex items-center justify-between gap-4 py-3 text-xs text-muted">
           <div className="flex min-w-0 items-center">
-            <Link href="/roadmaps" className="transition-colors hover:text-white">
+            <Link href="/roadmaps" className="transition-colors hover:text-accent">
               Roadmaps
             </Link>
             <span className="mx-2 text-line-strong">/</span>
             <Link
               href={`/roadmaps/${data.roadmap.slug}`}
-              className="truncate transition-colors hover:text-white"
+              className="truncate transition-colors hover:text-accent"
             >
               {data.roadmap.title}
             </Link>
@@ -91,10 +91,14 @@ export default async function TopicPage({
               <span className="inline-flex items-center gap-1.5">
                 <BookOpen size={12} /> {data.resources.length} resources
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`inline-flex items-center gap-1.5 ${
+                  data.completed ? "text-accent-soft" : ""
+                }`}
+              >
                 {data.completed ? (
                   <>
-                    <CheckCircle2 size={12} className="text-[#8cc49a]" /> Completed
+                    <CheckCircle2 size={12} className="text-accent" /> Completed
                   </>
                 ) : (
                   <>
@@ -162,7 +166,7 @@ export default async function TopicPage({
             ) : null}
 
             {data.topic.project ? (
-              <section className="mt-3 border border-line bg-[#0d0d0d] p-5">
+              <section className="mt-3 border border-line bg-card p-5">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted">
                   <FolderGit2 size={14} /> Project
                 </div>
@@ -220,7 +224,7 @@ export default async function TopicPage({
                         <div className="min-w-0 flex-1">
                           <Link
                             href={`/library/${resource.slug}`}
-                            className="line-clamp-2 text-sm leading-snug text-muted-strong transition-colors hover:text-white"
+                            className="line-clamp-2 text-sm leading-snug text-muted-strong transition-colors hover:text-accent"
                           >
                             {resource.title}
                           </Link>
@@ -234,7 +238,7 @@ export default async function TopicPage({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open ${resource.title} at source`}
-                          className="mt-0.5 text-muted transition-colors hover:text-white"
+                          className="mt-0.5 text-muted transition-colors hover:text-accent"
                         >
                           <ExternalLink size={12} />
                         </a>
@@ -254,10 +258,10 @@ export default async function TopicPage({
                       <Link
                         key={prerequisite.id}
                         href={`/topics/${prerequisite.slug}`}
-                        className="flex items-start gap-2 text-xs leading-snug text-muted transition-colors hover:text-white"
+                        className="flex items-start gap-2 text-xs leading-snug text-muted transition-colors hover:text-accent"
                       >
                         {prerequisite.completed ? (
-                          <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-[#8cc49a]" />
+                          <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-accent" />
                         ) : (
                           <Circle size={12} className="mt-0.5 shrink-0 text-muted" />
                         )}

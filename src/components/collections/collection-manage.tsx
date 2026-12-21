@@ -104,7 +104,7 @@ export function CollectionManage({
         <h2 className="h3">Edit collection</h2>
         <button
           type="button"
-          className="grid h-7 w-7 place-items-center rounded border border-line text-muted hover:text-white"
+          className="grid h-7 w-7 place-items-center rounded border border-line text-muted hover:text-accent"
           onClick={() => setEditing(false)}
           aria-label="Close editor"
         >

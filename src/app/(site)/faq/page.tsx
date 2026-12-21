@@ -94,7 +94,7 @@ export default async function FaqPage() {
                     </a>
                   ) : null}
                   {!links.githubSponsors && !links.buyMeACoffee && !links.email ? (
-                    <p className="rounded-md border border-dashed border-[#2d2d2d] px-3 py-3 text-xs leading-relaxed text-muted">
+                    <p className="rounded-md border border-dashed border-line px-3 py-3 text-xs leading-relaxed text-muted">
                       No support channels are configured for this deployment yet.
                       The FAQ remains the best place to start.
                     </p>

@@ -102,7 +102,7 @@ export default async function BookmarksPage() {
                   <div className="mt-3.5 flex items-center justify-between border-t border-line pt-3 text-xs">
                     <Link
                       href={`/roadmaps/${item.roadmap.slug}`}
-                      className="inline-flex items-center gap-1.5 text-muted hover:text-white"
+                      className="inline-flex items-center gap-1.5 text-muted hover:text-accent"
                     >
                       <Route size={12} /> Open roadmap
                     </Link>

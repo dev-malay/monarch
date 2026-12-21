@@ -107,11 +107,11 @@ export default async function AdminDashboardPage() {
             <Link
               key={card.label}
               href={card.href}
-              className="group bg-[#050505] p-5 transition-colors hover:bg-card-hover"
+              className="group bg-card p-5 transition-colors hover:bg-card-hover"
             >
               <div className="flex items-start justify-between">
                 <span className="eyebrow">{card.label}</span>
-                <Icon size={15} className="text-muted group-hover:text-white" />
+                <Icon size={15} className="text-muted group-hover:text-accent" />
               </div>
               <p className="mt-5 text-3xl font-medium leading-none tracking-tight">
                 {card.value}

@@ -67,7 +67,7 @@ export default async function SettingsPage() {
                 <a
                   key={section.href}
                   href={section.href}
-                  className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-white"
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
                 >
                   <Icon size={14} className="text-muted" />
                   {section.label}
