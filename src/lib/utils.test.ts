@@ -102,9 +102,13 @@ describe("parseGithubUrl", () => {
 });
 
 describe("safeRedirectPath", () => {
-  it("keeps same-origin paths", () => {
+  it("keeps same-origin paths and drops fragments", () => {
     expect(safeRedirectPath("/dashboard")).toBe("/dashboard");
     expect(safeRedirectPath("/topics/x?tab=notes")).toBe("/topics/x?tab=notes");
+    expect(safeRedirectPath("/topics/x?tab=notes#section")).toBe(
+      "/topics/x?tab=notes",
+    );
+    expect(safeRedirectPath("/#topics")).toBe("/");
   });
 
   it("rejects protocol-relative, absolute, and backslash paths", () => {

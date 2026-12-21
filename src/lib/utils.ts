@@ -64,7 +64,8 @@ export function safeRedirectPath(value: string | null | undefined) {
   if (!value) return "/";
   if (!value.startsWith("/") || value.startsWith("//")) return "/";
   if (value.includes("\\")) return "/";
-  return value;
+  const [path] = value.split("#");
+  return path || "/";
 }
 
 export function searchDocument(

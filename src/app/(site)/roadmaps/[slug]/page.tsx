@@ -16,6 +16,7 @@ import { getRoadmapProgressMap } from "@/services/progress";
 import { getRoadmapBySlug, listRoadmaps, type RoadmapSummary } from "@/services/roadmaps";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { RoadmapGroupView } from "@/components/roadmaps/roadmap-group-view";
+import { ScrollToButton } from "@/components/ui/scroll-to-button";
 
 type Params = { slug: string };
 
@@ -179,16 +180,16 @@ export default async function RoadmapDetailPage({
               <p className="eyebrow mb-3">Modules</p>
               <nav className="border-l border-line">
                 {data.modules.map((module, index) => (
-                  <a
+                  <ScrollToButton
                     key={module.id}
-                    href={`#module-${module.id}`}
-                    className="block border-l border-transparent py-2 pl-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+                    targetId={`module-${module.id}`}
+                    className="block w-full border-l border-transparent py-2 pl-3 text-left text-sm text-muted transition-colors hover:border-accent hover:text-accent"
                   >
                     <span className="mono mr-1.5 text-xs text-muted">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {module.title}
-                  </a>
+                  </ScrollToButton>
                 ))}
               </nav>
               <div className="mt-6 border-t border-line pt-4">

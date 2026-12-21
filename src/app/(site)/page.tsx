@@ -5,6 +5,7 @@ import { SearchInput } from "@/components/layout/search-input";
 import { RoadmapCard } from "@/components/roadmaps/roadmap-card";
 import { RoadmapGroupCard } from "@/components/roadmaps/roadmap-group-card";
 import { SectionHeading } from "@/components/ui/page-header";
+import { ScrollToButton } from "@/components/ui/scroll-to-button";
 import { arrangeRoadmapsForDisplay } from "@/config/roadmaps";
 import { getSession } from "@/lib/auth/session";
 import { getRoadmapProgressMap } from "@/services/progress";
@@ -52,9 +53,9 @@ export default async function HomePage() {
                 <Link href="/roadmaps" className="btn btn-primary btn-lg">
                   Browse roadmaps <ArrowRight size={15} />
                 </Link>
-                <Link href="#principles" className="btn btn-lg">
+                <ScrollToButton targetId="principles" className="btn btn-lg">
                   How it works
-                </Link>
+                </ScrollToButton>
               </div>
               <div className="mt-8 max-w-[440px]">
                 <SearchInput

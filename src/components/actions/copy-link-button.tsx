@@ -12,7 +12,9 @@ export function CopyLinkButton({ label = "Copy link" }: { label?: string }) {
       className="btn"
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(window.location.href);
+          const url = new URL(window.location.href);
+          url.hash = "";
+          await navigator.clipboard.writeText(url.toString());
           setCopied(true);
           toast.success("Link copied.");
           setTimeout(() => setCopied(false), 1800);

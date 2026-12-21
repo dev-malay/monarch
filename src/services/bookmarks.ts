@@ -147,6 +147,8 @@ export async function listTopicBookmarks(userId: string) {
     .orderBy(desc(topicBookmarks.createdAt));
 }
 
+export type TopicBookmark = Awaited<ReturnType<typeof listTopicBookmarks>>[number];
+
 export async function createCollection(
   userId: string,
   title: string,

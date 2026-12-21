@@ -71,7 +71,7 @@ export default async function DashboardPage() {
     {
       label: "Saved topics",
       value: data.stats.topicBookmarks,
-      href: "/bookmarks#topics",
+      href: "/bookmarks/topics",
       icon: BookMarked,
     },
     {

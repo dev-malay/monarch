@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Clock3, Layers3 } from "lucide-react";
 import type { RoadmapGroup } from "@/config/roadmaps";
 import type { RoadmapSummary } from "@/services/roadmaps";
 import { RoadmapCard } from "@/components/roadmaps/roadmap-card";
+import { ScrollToButton } from "@/components/ui/scroll-to-button";
 import { formatMinutes } from "@/lib/format";
 
 type Progress = { completed: number; total: number; percent: number };
@@ -99,13 +100,13 @@ export function RoadmapGroupView({
                 <ul className="space-y-1.5">
                   {tracks.map((track) => (
                     <li key={track.id}>
-                      <Link
-                        href={`#track-${track.slug}`}
-                        className="flex items-center justify-between gap-3 text-sm text-muted transition-colors hover:text-accent"
+                      <ScrollToButton
+                        targetId={`track-${track.slug}`}
+                        className="flex w-full items-center justify-between gap-3 text-left text-sm text-muted transition-colors hover:text-accent"
                       >
                         <span className="truncate">{track.title}</span>
                         <ArrowRight size={13} className="shrink-0" />
-                      </Link>
+                      </ScrollToButton>
                     </li>
                   ))}
                 </ul>

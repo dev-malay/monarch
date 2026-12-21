@@ -7,6 +7,7 @@ import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { ResetProgressButton } from "@/components/account/reset-progress-button";
 import { PageHeader } from "@/components/ui/page-header";
+import { ScrollToButton } from "@/components/ui/scroll-to-button";
 import { getDb } from "@/db";
 import { account, user } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
@@ -20,9 +21,9 @@ export const metadata: Metadata = {
 };
 
 const sections = [
-  { href: "#profile", label: "Profile", icon: UserRound },
-  { href: "#account", label: "Account", icon: ShieldCheck },
-  { href: "#progress", label: "Progress", icon: KeyRound },
+  { targetId: "profile", label: "Profile", icon: UserRound },
+  { targetId: "account", label: "Account", icon: ShieldCheck },
+  { targetId: "progress", label: "Progress", icon: KeyRound },
 ];
 
 export default async function SettingsPage() {
@@ -64,14 +65,14 @@ export default async function SettingsPage() {
             {sections.map((section) => {
               const Icon = section.icon;
               return (
-                <a
-                  key={section.href}
-                  href={section.href}
-                  className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
+                <ScrollToButton
+                  key={section.targetId}
+                  targetId={section.targetId}
+                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-muted transition-colors hover:bg-card-hover hover:text-accent"
                 >
                   <Icon size={14} className="text-muted" />
                   {section.label}
-                </a>
+                </ScrollToButton>
               );
             })}
           </nav>
