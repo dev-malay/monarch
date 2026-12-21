@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line">
         <div className="shell-wide flex h-[60px] items-center justify-between">
-          <Wordmark />
+          <Wordmark idPrefix="auth" />
           <Link href="/" className="text-xs text-muted transition-colors hover:text-accent">
             Back to Monarch
           </Link>

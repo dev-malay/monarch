@@ -11,7 +11,7 @@ export default function NotFound() {
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line">
         <div className="shell-wide flex h-[60px] items-center">
-          <Wordmark />
+          <Wordmark idPrefix="not-found" />
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-20">

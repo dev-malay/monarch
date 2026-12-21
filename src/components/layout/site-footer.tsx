@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-line">
       <div className="shell-wide grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
         <div>
-          <Wordmark />
+          <Wordmark idPrefix="footer" />
           <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-muted">
             A curated field guide to building with models. Roadmaps, primary
             sources, repositories, and notes for AI engineers.

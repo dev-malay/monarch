@@ -31,7 +31,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
     <header className="sticky top-0 z-50 border-b border-line bg-black/85 backdrop-blur-xl">
       <div className="shell-wide flex h-[60px] items-center justify-between gap-4">
         <div className="flex items-center gap-7">
-          <Wordmark />
+          <Wordmark idPrefix="header" />
           <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {primaryNav.map((item) => {
               const active =
