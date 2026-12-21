@@ -25,14 +25,61 @@ type Particle = {
 
 type Tone = "pearl" | "silver";
 
-const SHADES = {
-  pearl: "#f4f0e8",
-  pearlSoft: "#d7d0c6",
-  pearlDim: "#a8a29a",
-  silver: "#e3e9e6",
-  silverSoft: "#b6bfbc",
-  silverDim: "#89928f",
+// Exact colors read from the rendered GitHub activity section at
+// https://ashutoshsao.com/ (dark theme): the five contribution levels, the
+// section accent, ink, muted copy, divider line, page background, and the
+// contribution square outline.
+const ACTIVITY = {
+  bg: "#111113",
+  ink: "#e8e8e4",
+  muted: "#a3a3ab",
+  line: "#262629",
+  accent: "#93a5f5",
+  level0: "#202024",
+  level1: "#2c3860",
+  level2: "#43549b",
+  level3: "#6a7fd6",
+  level4: "#a3b3ff",
+  squareOutline: "rgba(0, 0, 0, 0.08)",
 } as const;
+
+const ACTIVITY_LEVELS = [
+  ACTIVITY.level0,
+  ACTIVITY.level1,
+  ACTIVITY.level2,
+  ACTIVITY.level3,
+  ACTIVITY.level4,
+] as const;
+
+// The existing two-tone system is remapped onto the activity palette: "pearl"
+// carries the neutral ink/grey family and "silver" carries periwinkle geometry.
+const SHADES = {
+  pearl: ACTIVITY.ink,
+  pearlSoft: ACTIVITY.muted,
+  pearlDim: ACTIVITY.line,
+  silver: ACTIVITY.accent,
+  silverSoft: ACTIVITY.level4,
+  silverDim: ACTIVITY.level3,
+} as const;
+
+// Canvas particles use exact RGB channel triples matching the palette hexes.
+const PARTICLE_RGB = {
+  ink: "232, 232, 228",
+  muted: "163, 163, 171",
+  accent: "147, 165, 245",
+  level4: "163, 179, 255",
+  level3: "106, 127, 214",
+} as const;
+
+const PARTICLE_COLORS = [
+  PARTICLE_RGB.ink,
+  PARTICLE_RGB.ink,
+  PARTICLE_RGB.ink,
+  PARTICLE_RGB.muted,
+  PARTICLE_RGB.accent,
+  PARTICLE_RGB.level4,
+  PARTICLE_RGB.level3,
+] as const;
 
 const TETRA_CX = 722;
 const TETRA_CY = 130;
@@ -145,40 +192,26 @@ function createRandom(seed: number) {
   };
 }
 
-function mixHex(from: string, to: string, amount: number): string {
-  const t = Math.min(1, Math.max(0, amount));
-  const fromValue = Number.parseInt(from.slice(1), 16);
-  const toValue = Number.parseInt(to.slice(1), 16);
-  const channel = (shift: number) => {
-    const a = (fromValue >> shift) & 255;
-    const b = (toValue >> shift) & 255;
-    return Math.round(a + (b - a) * t);
-  };
-  return `#${[channel(16), channel(8), channel(0)]
-    .map((value) => value.toString(16).padStart(2, "0"))
-    .join("")}`;
-}
-
 const INITIAL_TETRA = tetrahedronGeometry(0);
 
 const TONE_COLORS: Record<Tone, { bright: string; node: string; fill: string; glow: string }> = {
   pearl: {
-    bright: SHADES.pearl,
-    node: SHADES.pearlSoft,
-    fill: "#0b0b0a",
-    glow: "#d8d0c5",
+    bright: ACTIVITY.ink,
+    node: ACTIVITY.muted,
+    fill: ACTIVITY.level0,
+    glow: ACTIVITY.muted,
   },
   silver: {
-    bright: SHADES.silver,
-    node: SHADES.silverSoft,
-    fill: "#080909",
-    glow: "#c5cdca",
+    bright: ACTIVITY.level4,
+    node: ACTIVITY.accent,
+    fill: ACTIVITY.bg,
+    glow: ACTIVITY.accent,
   },
 };
 
-const GRID_TONES: Record<Tone, { line: string; fill: string }> = {
-  pearl: { line: SHADES.pearlSoft, fill: SHADES.pearl },
-  silver: { line: SHADES.silverSoft, fill: SHADES.silver },
+const GRID_TONES: Record<Tone, { line: string }> = {
+  pearl: { line: ACTIVITY.muted },
+  silver: { line: ACTIVITY.accent },
 };
 
 function gridHash(a: number, b: number, seed: number): number {
@@ -186,6 +219,17 @@ function gridHash(a: number, b: number, seed: number): number {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h = (h ^ (h >>> 16)) >>> 0;
   return h / 4294967295;
+}
+
+// Picks a contribution-level color from the five-step activity ramp, weighted
+// toward the calmer low levels with occasional bright cells.
+function gridLevelFill(col: number, row: number, seed: number, salt: number): string {
+  const pick = gridHash(col, row, seed + salt);
+  const index = Math.min(
+    ACTIVITY_LEVELS.length - 1,
+    Math.floor(pick * pick * ACTIVITY_LEVELS.length),
+  );
+  return ACTIVITY_LEVELS[index]!;
 }
 
 // Neural network
@@ -205,10 +249,10 @@ const NN_LAYERS: readonly NetworkLayer[] = [
 ];
 
 const NN_EDGE_STROKES = [
-  SHADES.pearlSoft,
-  SHADES.silverSoft,
-  SHADES.pearl,
-  SHADES.silverSoft,
+  ACTIVITY.muted,
+  ACTIVITY.accent,
+  ACTIVITY.ink,
+  ACTIVITY.level3,
 ] as const;
 
 type NetworkSpark = {
@@ -246,8 +290,18 @@ const ATTENTION_VALUES: readonly (readonly number[])[] = [
   [0.86, 0.22, 0.14, 0.28, 0.2, 0.4, 0.92],
 ];
 
+// Buckets the attention weights onto the five exact contribution levels, so
+// stronger weights read like stronger activity cells.
+function attentionLevelColor(value: number): string {
+  if (value < 0.22) return ACTIVITY.level0;
+  if (value < 0.27) return ACTIVITY.level1;
+  if (value < 0.4) return ACTIVITY.level2;
+  if (value < 0.78) return ACTIVITY.level3;
+  return ACTIVITY.level4;
+}
+
 const ATTENTION_COLORS = ATTENTION_VALUES.map((row) =>
-  row.map((value) => mixHex("#3b3b3a", "#f5f1ea", (value - 0.1) / 0.85)),
+  row.map((value) => attentionLevelColor(value)),
 );
 
 // Next-token prediction
@@ -282,13 +336,13 @@ const NEXT_TOKEN_CANDIDATES = [
 const LOSS_CENTER = { x: 138, y: 426 } as const;
 
 const LOSS_CONTOURS = [
-  { rx: 112, ry: 52, opacity: 0.16, color: SHADES.pearlDim, width: 0.9 },
-  { rx: 94, ry: 43, opacity: 0.22, color: SHADES.pearlSoft, width: 0.9 },
-  { rx: 76, ry: 34.5, opacity: 0.3, color: "#e2dcd3", width: 0.95 },
-  { rx: 59, ry: 26.5, opacity: 0.4, color: "#ebe5dc", width: 1 },
-  { rx: 43, ry: 19, opacity: 0.52, color: "#f1ece5", width: 1.05 },
-  { rx: 28, ry: 12, opacity: 0.64, color: "#f6f2ec", width: 1.05 },
-  { rx: 14, ry: 6, opacity: 0.75, color: "#ffffff", width: 1 },
+  { rx: 112, ry: 52, opacity: 0.5, color: ACTIVITY.level1, width: 0.9 },
+  { rx: 94, ry: 43, opacity: 0.48, color: ACTIVITY.level2, width: 0.9 },
+  { rx: 76, ry: 34.5, opacity: 0.48, color: ACTIVITY.level3, width: 0.95 },
+  { rx: 59, ry: 26.5, opacity: 0.5, color: ACTIVITY.accent, width: 1 },
+  { rx: 43, ry: 19, opacity: 0.54, color: ACTIVITY.level4, width: 1.05 },
+  { rx: 28, ry: 12, opacity: 0.64, color: ACTIVITY.muted, width: 1.05 },
+  { rx: 14, ry: 6, opacity: 0.75, color: ACTIVITY.ink, width: 1 },
 ] as const;
 
 const DESCENT_PATH =
@@ -462,8 +516,8 @@ function GridPatch({
           y={y + row * cell + 1.4}
           width={cell - 2.8}
           height={cell - 2.8}
-          fill={palette.fill}
-          fillOpacity={(0.02 + (h - 0.86) * 0.18).toFixed(3)}
+          fill={gridLevelFill(col, row, seed, 97)}
+          fillOpacity={(0.28 + (h - 0.86) * 0.8).toFixed(3)}
         />,
       );
     }
@@ -491,10 +545,10 @@ function GridPatch({
           y={y + row * cell + 1.4}
           width={cell - 2.8}
           height={cell - 2.8}
-          fill={palette.fill}
-          fillOpacity={(0.09 + h * 0.075).toFixed(3)}
+          fill={gridLevelFill(col + 4, row + 9, seed, 113)}
+          fillOpacity={(0.36 + h * 0.24).toFixed(3)}
           stroke={palette.line}
-          strokeOpacity="0.2"
+          strokeOpacity="0.28"
           strokeWidth="0.65"
         />,
       );
@@ -508,7 +562,7 @@ function GridPatch({
             height={cell - 2.8}
             fill="none"
             stroke={palette.line}
-            strokeOpacity="0.3"
+            strokeOpacity="0.36"
             strokeWidth="0.8"
           />,
         );
@@ -532,10 +586,10 @@ function GridPatch({
           y={cellY + 1.4}
           width={cell - 2.8}
           height={cell - 2.8}
-          fill={palette.fill}
-          fillOpacity={(0.06 + h * 0.06).toFixed(3)}
+          fill={gridLevelFill(col, row, seed, 127)}
+          fillOpacity={(0.3 + (h - 0.78) * 0.45).toFixed(3)}
           stroke={palette.line}
-          strokeOpacity="0.28"
+          strokeOpacity="0.34"
           strokeWidth="0.8"
         />,
       );
@@ -801,13 +855,19 @@ function AttentionScene() {
             width={size}
             height={size}
             rx="3.2"
-            fill="#ffffff"
-            fillOpacity="0.018"
-            stroke="#ffffff"
-            strokeOpacity="0.045"
+            fill={ACTIVITY.level0}
+            fillOpacity="0.38"
+            stroke={ACTIVITY.line}
+            strokeOpacity="0.55"
             strokeWidth="0.6"
           />
-          <circle cx={x + size / 2} cy={y + size / 2} r="0.9" fill="#ffffff" fillOpacity="0.12" />
+          <circle
+            cx={x + size / 2}
+            cy={y + size / 2}
+            r="0.9"
+            fill={ACTIVITY.muted}
+            fillOpacity="0.18"
+          />
         </g>,
       );
     }
@@ -836,8 +896,12 @@ function AttentionScene() {
                 height={size}
                 rx="3.2"
                 fill={color}
-                stroke={rowIndex === colIndex ? "#fbf9f5" : "none"}
-                strokeOpacity={rowIndex === colIndex ? 0.26 : 0}
+                stroke={
+                  rowIndex === colIndex
+                    ? ACTIVITY.accent
+                    : ACTIVITY.squareOutline
+                }
+                strokeOpacity={rowIndex === colIndex ? 0.36 : 1}
                 strokeWidth="0.6"
                 style={{
                   animationDelay: `-${(rowIndex * 0.53 + colIndex * 0.37 + (value % 0.3)).toFixed(2)}s`,
@@ -886,10 +950,10 @@ function PredictionScene() {
             width={token.width}
             height="28"
             rx="7"
-            fill="#ffffff"
-            fillOpacity="0.035"
-            stroke="#ffffff"
-            strokeOpacity="0.13"
+            fill={ACTIVITY.level0}
+            fillOpacity="0.45"
+            stroke={ACTIVITY.line}
+            strokeOpacity="1"
             strokeWidth="0.8"
           />
           <text
@@ -898,7 +962,7 @@ function PredictionScene() {
             textAnchor="middle"
             className="hm-mono"
             fontSize="11.5"
-            fill="#efebe4"
+            fill={ACTIVITY.ink}
             fillOpacity="0.9"
           >
             {token.text}
@@ -913,10 +977,10 @@ function PredictionScene() {
           width={TARGET_SLOT.width}
           height={TARGET_SLOT.height}
           rx="7"
-          fill={SHADES.pearl}
-          fillOpacity="0.06"
-          stroke={SHADES.pearlSoft}
-          strokeOpacity="0.65"
+          fill={ACTIVITY.accent}
+          fillOpacity="0.07"
+          stroke={ACTIVITY.accent}
+          strokeOpacity="0.72"
           strokeWidth="1"
           strokeDasharray="3 3"
         />
@@ -954,8 +1018,8 @@ function PredictionScene() {
               width={trackWidth}
               height="6"
               rx="3"
-              fill="#ffffff"
-              fillOpacity="0.055"
+              fill={ACTIVITY.level0}
+              fillOpacity="0.6"
             />
             <rect
               x={barX}
@@ -1002,8 +1066,8 @@ function LossScene() {
         className="hm-formula"
         fontStyle="italic"
         fontSize="16"
-        fill="#ded8cf"
-        fillOpacity="0.72"
+        fill={ACTIVITY.ink}
+        fillOpacity="0.76"
       >
         θ ← θ - η∇L(θ)
       </text>
@@ -1041,13 +1105,23 @@ function LossScene() {
       </g>
 
       <g fill="none" strokeLinecap="round">
-        <path d={DESCENT_PATH} stroke={SHADES.pearlSoft} strokeOpacity="0.2" strokeWidth="4" />
-        <path d={DESCENT_PATH} stroke="#e9e3da" strokeOpacity="0.8" strokeWidth="1.5" />
+        <path
+          d={DESCENT_PATH}
+          stroke={ACTIVITY.level2}
+          strokeOpacity="0.4"
+          strokeWidth="4"
+        />
+        <path
+          d={DESCENT_PATH}
+          stroke={ACTIVITY.accent}
+          strokeOpacity="0.85"
+          strokeWidth="1.5"
+        />
         <path
           className="hm-flow"
           d={DESCENT_PATH}
           pathLength={100}
-          stroke="#ffffff"
+          stroke={ACTIVITY.ink}
           strokeWidth="1.8"
           strokeDasharray="6 94"
           style={{ animationDuration: "3.9s", animationDelay: "-0.6s" }}
@@ -1056,26 +1130,26 @@ function LossScene() {
 
       {DESCENT_STEPS.map((step, index) => (
         <g key={`descent-step-${index}`}>
-          <circle cx={step.x} cy={step.y} r="6" fill="#e7e1d8" opacity="0.14" />
-          <circle cx={step.x} cy={step.y} r={step.r} fill="#f2ede6" />
+          <circle cx={step.x} cy={step.y} r="6" fill={ACTIVITY.accent} opacity="0.16" />
+          <circle cx={step.x} cy={step.y} r={step.r} fill={ACTIVITY.ink} />
         </g>
       ))}
 
-      <circle cx={LOSS_CENTER.x} cy={LOSS_CENTER.y} r="12" fill="#e7e1d8" opacity="0.14" />
+      <circle cx={LOSS_CENTER.x} cy={LOSS_CENTER.y} r="12" fill={ACTIVITY.accent} opacity="0.16" />
       <circle
         className="hm-ring-pulse"
         cx={LOSS_CENTER.x}
         cy={LOSS_CENTER.y}
         r="7"
         fill="none"
-        stroke="#f5f1ea"
+        stroke={ACTIVITY.accent}
         strokeWidth="1"
       />
       <circle
         cx={LOSS_CENTER.x}
         cy={LOSS_CENTER.y}
         r="3.8"
-        fill="#ffffff"
+        fill={ACTIVITY.ink}
         filter="url(#hm-glow-dot)"
       />
     </g>
@@ -1096,8 +1170,8 @@ function AgentScene() {
         <circle
           r={radius}
           fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.12"
+          stroke={ACTIVITY.line}
+          strokeOpacity="1"
           strokeWidth="1"
         />
         <g className="hm-spin" style={{ animationDuration: "11s" }}>
@@ -1116,7 +1190,7 @@ function AgentScene() {
             r={radius + 14}
             fill="none"
             stroke={SHADES.pearlSoft}
-            strokeOpacity="0.26"
+            strokeOpacity="0.32"
             strokeWidth="0.9"
             strokeDasharray="2 8"
           />
@@ -1125,7 +1199,7 @@ function AgentScene() {
           r="21"
           fill="none"
           stroke={SHADES.silverSoft}
-          strokeOpacity="0.46"
+          strokeOpacity="0.5"
           strokeWidth="1"
           strokeDasharray="2 5"
           className="hm-spin"
@@ -1135,13 +1209,13 @@ function AgentScene() {
           className="hm-ring-pulse"
           r="12"
           fill="none"
-          stroke="#cfd7d4"
+          stroke={ACTIVITY.accent}
           strokeOpacity="0.5"
           strokeWidth="1"
         />
         <path
           d="M0 -11 L2.3 -2.3 L11 0 L2.3 2.3 L0 11 L-2.3 2.3 L-11 0 L-2.3 -2.3 Z"
-          fill={SHADES.pearl}
+          fill={ACTIVITY.accent}
           className="hm-breathe"
           filter="url(#hm-glow-pearl)"
           style={{ animationDuration: "5s", animationDelay: "-1.6s" }}
@@ -1157,7 +1231,7 @@ function AgentScene() {
               cx={node.x}
               cy={node.y}
               r="8.5"
-              fill="#0a0a0a"
+              fill={ACTIVITY.bg}
               stroke={tone.node}
               strokeWidth="1.2"
             />
@@ -1189,7 +1263,7 @@ function OrbScene() {
             r="78"
             fill="none"
             stroke={SHADES.pearlSoft}
-            strokeOpacity="0.22"
+            strokeOpacity="0.28"
             strokeWidth="0.85"
             strokeDasharray="2 8"
           />
@@ -1201,12 +1275,12 @@ function OrbScene() {
             r="104"
             fill="none"
             stroke={SHADES.silverSoft}
-            strokeOpacity="0.16"
+            strokeOpacity="0.2"
             strokeWidth="0.8"
             strokeDasharray="22 12 2 12"
           />
-          <circle cx="104" r="1.5" fill={SHADES.silver} opacity="0.6" />
-          <circle cx="-104" r="1.1" fill={SHADES.pearlSoft} opacity="0.5" />
+          <circle cx="104" r="1.5" fill={SHADES.silver} opacity="0.7" />
+          <circle cx="-104" r="1.1" fill={SHADES.pearlSoft} opacity="0.55" />
         </g>
         <g transform="rotate(-24)">
           <ellipse
@@ -1214,7 +1288,7 @@ function OrbScene() {
             ry="44"
             fill="none"
             stroke={SHADES.pearlSoft}
-            strokeOpacity="0.17"
+            strokeOpacity="0.22"
             strokeWidth="0.85"
             strokeDasharray="1 6"
           />
@@ -1225,7 +1299,7 @@ function OrbScene() {
             ry="56"
             fill="none"
             stroke={SHADES.silverSoft}
-            strokeOpacity="0.1"
+            strokeOpacity="0.15"
             strokeWidth="0.8"
             strokeDasharray="28 18 2 18"
           />
@@ -1235,7 +1309,7 @@ function OrbScene() {
             r="52"
             fill="url(#hm-orb-disc)"
             stroke={SHADES.pearl}
-            strokeOpacity="0.5"
+            strokeOpacity="0.55"
             strokeWidth="0.9"
           />
           <ellipse
@@ -1243,12 +1317,12 @@ function OrbScene() {
             cy="-17"
             rx="17"
             ry="9.5"
-            fill="#ffffff"
-            opacity="0.16"
+            fill={ACTIVITY.ink}
+            opacity="0.18"
             transform="rotate(-30 -16 -17)"
           />
-          <circle cx="-27" cy="-27" r="2" fill="#ffffff" opacity="0.42" />
-          <circle cx="18" cy="20" r="1.4" fill="#ffffff" opacity="0.2" />
+          <circle cx="-27" cy="-27" r="2" fill={ACTIVITY.ink} opacity="0.45" />
+          <circle cx="18" cy="20" r="1.4" fill={ACTIVITY.ink} opacity="0.2" />
         </g>
       </g>
     </g>
@@ -1259,10 +1333,10 @@ function SignalFieldScene() {
   return (
     <g>
       <g transform="translate(250 228)">
-        <text x="0" y="-14" className="hm-label" fill={SHADES.silver} fillOpacity="0.58">
+        <text x="0" y="-14" className="hm-label" fill={SHADES.silver} fillOpacity="0.68">
           SIGNAL FIELD · ∇L
         </text>
-        <g fill={SHADES.pearlSoft} fillOpacity="0.38">
+        <g fill={SHADES.silverSoft} fillOpacity="0.52">
           {[36, 108, 180, 252].map((x) => (
             <circle key={`field-point-${x}`} cx={x} cy="54" r="1.5" />
           ))}
@@ -1293,7 +1367,7 @@ function SignalFieldScene() {
           strokeWidth="0.9"
           strokeDasharray="2 5"
         />
-        <text x="294" y="26" className="hm-micro" fill={SHADES.pearlSoft} fillOpacity="0.54">
+        <text x="294" y="26" className="hm-micro" fill={SHADES.pearlSoft} fillOpacity="0.68">
           f(x)
         </text>
       </g>
@@ -1316,12 +1390,12 @@ function SignalFieldScene() {
         />
       </g>
       <g className="hm-breathe" style={{ animationDuration: "7.4s", animationDelay: "-1.8s" }}>
-        <circle cx="102" cy="304" r="4.8" fill={SHADES.silver} fillOpacity="0.11" />
+        <circle cx="102" cy="304" r="4.8" fill={SHADES.silver} fillOpacity="0.2" />
         <circle cx="102" cy="304" r="1.9" fill={SHADES.silver} />
-        <circle cx="286" cy="292" r="4.8" fill={SHADES.pearl} fillOpacity="0.1" />
+        <circle cx="286" cy="292" r="4.8" fill={SHADES.pearl} fillOpacity="0.16" />
         <circle cx="286" cy="292" r="1.9" fill={SHADES.pearl} />
       </g>
-      <text x="8" y="268" className="hm-micro" fill={SHADES.silverSoft} fillOpacity="0.52">
+      <text x="8" y="268" className="hm-micro" fill={SHADES.silverSoft} fillOpacity="0.65">
         VECTOR FLOW
       </text>
     </g>
@@ -1362,14 +1436,15 @@ export function HeroMotionGraphic() {
       const random = createRandom(0x4d4f4e41);
       const count = Math.max(18, Math.min(76, Math.round((width * height) / 9800)));
       particles = Array.from({ length: count }, () => {
-        const pearl = random() < 0.56;
+        const color =
+          PARTICLE_COLORS[Math.floor(random() * PARTICLE_COLORS.length)]!;
         return {
           x: random() * width,
           y: random() * height,
           vx: (random() - 0.5) * 9,
           vy: (random() - 0.5) * 5.5,
           radius: 0.75 + random() * 1.15,
-          color: pearl ? "244, 240, 232" : "208, 216, 212",
+          color,
           phase: random() * Math.PI * 2,
         };
       });
@@ -1646,7 +1721,7 @@ export function HeroMotionGraphic() {
     <div
       ref={rootRef}
       role="img"
-      aria-label="Animated machine learning illustration in monochrome shades with a glowing neural network, coordinate grids, flowing signal and vector-field waves, a causal self-attention matrix, next-token prediction bars, a rotating wireframe tetrahedron in latent space, an agent loop, gradient descent loss contours, a luminous pearl orb, and drifting particles."
+      aria-label="Animated machine learning illustration in ink, slate, and periwinkle shades drawn from a GitHub activity palette, with a glowing neural network, coordinate grids, flowing signal and vector-field waves, a causal self-attention matrix, next-token prediction bars, a rotating wireframe tetrahedron in latent space, an agent loop, gradient descent loss contours, a luminous orb, and drifting particles."
       className="hm-motion relative isolate aspect-[16/10] w-full md:aspect-[16/9] xl:static xl:aspect-auto xl:h-full xl:min-h-[460px]"
     >
       <canvas
@@ -1675,9 +1750,9 @@ export function HeroMotionGraphic() {
               cy="250"
               r="430"
             >
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.04" />
-              <stop offset="0.55" stopColor={SHADES.pearl} stopOpacity="0.014" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.05" />
+              <stop offset="0.55" stopColor={ACTIVITY.accent} stopOpacity="0.016" />
+              <stop offset="1" stopColor={ACTIVITY.accent} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-ambient-pearl"
@@ -1686,9 +1761,9 @@ export function HeroMotionGraphic() {
               cy="126"
               r="300"
             >
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.11" />
-              <stop offset="0.46" stopColor={SHADES.pearl} stopOpacity="0.04" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.level4} stopOpacity="0.11" />
+              <stop offset="0.46" stopColor={ACTIVITY.level4} stopOpacity="0.04" />
+              <stop offset="1" stopColor={ACTIVITY.level4} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-ambient-silver"
@@ -1697,9 +1772,9 @@ export function HeroMotionGraphic() {
               cy="152"
               r="255"
             >
-              <stop offset="0" stopColor="#dfe5e2" stopOpacity="0.065" />
-              <stop offset="0.5" stopColor="#dfe5e2" stopOpacity="0.022" />
-              <stop offset="1" stopColor="#dfe5e2" stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.09" />
+              <stop offset="0.5" stopColor={ACTIVITY.accent} stopOpacity="0.03" />
+              <stop offset="1" stopColor={ACTIVITY.accent} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-ambient-attention"
@@ -1708,9 +1783,9 @@ export function HeroMotionGraphic() {
               cy="156"
               r="172"
             >
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.08" />
-              <stop offset="0.58" stopColor={SHADES.pearl} stopOpacity="0.024" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.level2} stopOpacity="0.2" />
+              <stop offset="0.58" stopColor={ACTIVITY.level2} stopOpacity="0.065" />
+              <stop offset="1" stopColor={ACTIVITY.level2} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-ambient-prediction"
@@ -1719,9 +1794,9 @@ export function HeroMotionGraphic() {
               cy="408"
               r="190"
             >
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.05" />
-              <stop offset="0.6" stopColor={SHADES.pearl} stopOpacity="0.016" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.065" />
+              <stop offset="0.6" stopColor={ACTIVITY.accent} stopOpacity="0.02" />
+              <stop offset="1" stopColor={ACTIVITY.accent} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-ambient-agent"
@@ -1730,9 +1805,9 @@ export function HeroMotionGraphic() {
               cy="378"
               r="170"
             >
-              <stop offset="0" stopColor="#dfe5e2" stopOpacity="0.065" />
-              <stop offset="0.5" stopColor="#dfe5e2" stopOpacity="0.022" />
-              <stop offset="1" stopColor="#dfe5e2" stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.level3} stopOpacity="0.11" />
+              <stop offset="0.5" stopColor={ACTIVITY.level3} stopOpacity="0.036" />
+              <stop offset="1" stopColor={ACTIVITY.level3} stopOpacity="0" />
             </radialGradient>
 
             <radialGradient
@@ -1742,10 +1817,10 @@ export function HeroMotionGraphic() {
               cy="0"
               r="168"
             >
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.28" />
-              <stop offset="0.28" stopColor="#dfe5e2" stopOpacity="0.11" />
-              <stop offset="0.58" stopColor="#cfd6d3" stopOpacity="0.03" />
-              <stop offset="1" stopColor="#cfd6d3" stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.28" />
+              <stop offset="0.28" stopColor={ACTIVITY.level3} stopOpacity="0.12" />
+              <stop offset="0.58" stopColor={ACTIVITY.level2} stopOpacity="0.04" />
+              <stop offset="1" stopColor={ACTIVITY.level2} stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id="hm-orb-disc"
@@ -1754,23 +1829,23 @@ export function HeroMotionGraphic() {
               cy="-18"
               r="82"
             >
-              <stop offset="0" stopColor="#fdfcf9" />
-              <stop offset="0.22" stopColor="#f3eee7" />
-              <stop offset="0.46" stopColor="#d1cbc2" />
-              <stop offset="0.68" stopColor="#9a9c98" />
-              <stop offset="0.86" stopColor="#5f6462" />
-              <stop offset="1" stopColor="#262928" />
+              <stop offset="0" stopColor={ACTIVITY.ink} />
+              <stop offset="0.22" stopColor={ACTIVITY.level4} />
+              <stop offset="0.46" stopColor={ACTIVITY.level3} />
+              <stop offset="0.68" stopColor={ACTIVITY.level2} />
+              <stop offset="0.86" stopColor={ACTIVITY.level1} />
+              <stop offset="1" stopColor={ACTIVITY.level0} />
             </radialGradient>
 
             <radialGradient id="hm-core-glow">
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.22" />
-              <stop offset="0.5" stopColor="#cfd6d3" stopOpacity="0.06" />
-              <stop offset="1" stopColor="#cfd6d3" stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.22" />
+              <stop offset="0.5" stopColor={ACTIVITY.level2} stopOpacity="0.07" />
+              <stop offset="1" stopColor={ACTIVITY.level2} stopOpacity="0" />
             </radialGradient>
             <radialGradient id="hm-loss-glow">
-              <stop offset="0" stopColor={SHADES.pearl} stopOpacity="0.1" />
-              <stop offset="0.55" stopColor={SHADES.pearl} stopOpacity="0.03" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.accent} stopOpacity="0.1" />
+              <stop offset="0.55" stopColor={ACTIVITY.level2} stopOpacity="0.035" />
+              <stop offset="1" stopColor={ACTIVITY.level2} stopOpacity="0" />
             </radialGradient>
 
             <linearGradient
@@ -1781,9 +1856,9 @@ export function HeroMotionGraphic() {
               x2="824"
               y2="246"
             >
-              <stop offset="0" stopColor="#9a9389" />
-              <stop offset="0.5" stopColor="#f6f2ec" />
-              <stop offset="1" stopColor="#a0988d" />
+              <stop offset="0" stopColor={ACTIVITY.level2} />
+              <stop offset="0.5" stopColor={ACTIVITY.ink} />
+              <stop offset="1" stopColor={ACTIVITY.level3} />
             </linearGradient>
             <linearGradient
               id="hm-edge-silver"
@@ -1793,9 +1868,9 @@ export function HeroMotionGraphic() {
               x2="824"
               y2="246"
             >
-              <stop offset="0" stopColor="#87918e" />
-              <stop offset="0.5" stopColor="#edf2ef" />
-              <stop offset="1" stopColor="#8c9693" />
+              <stop offset="0" stopColor={ACTIVITY.level3} />
+              <stop offset="0.5" stopColor={ACTIVITY.level4} />
+              <stop offset="1" stopColor={ACTIVITY.accent} />
             </linearGradient>
             <linearGradient
               id="hm-agent-ring"
@@ -1805,17 +1880,17 @@ export function HeroMotionGraphic() {
               x2="835"
               y2="429"
             >
-              <stop offset="0" stopColor={SHADES.pearlSoft} />
-              <stop offset="0.5" stopColor="#f7f4ef" />
-              <stop offset="1" stopColor={SHADES.silverSoft} />
+              <stop offset="0" stopColor={ACTIVITY.level3} />
+              <stop offset="0.5" stopColor={ACTIVITY.level4} />
+              <stop offset="1" stopColor={ACTIVITY.accent} />
             </linearGradient>
             <linearGradient id="hm-bar-pearl" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#8f8981" />
-              <stop offset="1" stopColor="#f1ece4" />
+              <stop offset="0" stopColor={ACTIVITY.level2} />
+              <stop offset="1" stopColor={ACTIVITY.level4} />
             </linearGradient>
             <linearGradient id="hm-bar-silver" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#7e8985" />
-              <stop offset="1" stopColor="#e2e8e5" />
+              <stop offset="0" stopColor={ACTIVITY.level1} />
+              <stop offset="1" stopColor={ACTIVITY.accent} />
             </linearGradient>
             <linearGradient
               id="hm-orbit-pearl"
@@ -1855,10 +1930,10 @@ export function HeroMotionGraphic() {
               x2="570"
               y2="0"
             >
-              <stop offset="0" stopColor={SHADES.silver} stopOpacity="0" />
-              <stop offset="0.18" stopColor={SHADES.silverSoft} stopOpacity="0.72" />
-              <stop offset="0.66" stopColor={SHADES.pearl} stopOpacity="0.92" />
-              <stop offset="1" stopColor={SHADES.pearlSoft} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.level2} stopOpacity="0" />
+              <stop offset="0.18" stopColor={ACTIVITY.level3} stopOpacity="0.72" />
+              <stop offset="0.66" stopColor={ACTIVITY.ink} stopOpacity="0.92" />
+              <stop offset="1" stopColor={ACTIVITY.accent} stopOpacity="0" />
             </linearGradient>
             <linearGradient
               id="hm-wave-silver"
@@ -1868,10 +1943,10 @@ export function HeroMotionGraphic() {
               x2="520"
               y2="0"
             >
-              <stop offset="0" stopColor={SHADES.silver} stopOpacity="0" />
-              <stop offset="0.2" stopColor={SHADES.silverSoft} stopOpacity="0.65" />
-              <stop offset="0.74" stopColor={SHADES.pearlSoft} stopOpacity="0.7" />
-              <stop offset="1" stopColor={SHADES.pearl} stopOpacity="0" />
+              <stop offset="0" stopColor={ACTIVITY.level1} stopOpacity="0" />
+              <stop offset="0.2" stopColor={ACTIVITY.accent} stopOpacity="0.65" />
+              <stop offset="0.74" stopColor={ACTIVITY.level4} stopOpacity="0.75" />
+              <stop offset="1" stopColor={ACTIVITY.level3} stopOpacity="0" />
             </linearGradient>
 
             <filter id="hm-glow-pearl" x="-25%" y="-60%" width="150%" height="220%">
@@ -2033,7 +2108,7 @@ export function HeroMotionGraphic() {
               className="hm-dash"
               d="M260 184 C 288 172 306 144 328 126"
               stroke={SHADES.pearlSoft}
-              strokeOpacity="0.32"
+              strokeOpacity="0.38"
               strokeWidth="1"
               strokeDasharray="1 5"
             />
@@ -2041,7 +2116,7 @@ export function HeroMotionGraphic() {
               className="hm-dash"
               d="M486 178 C 536 136 586 112 650 128"
               stroke={SHADES.silverSoft}
-              strokeOpacity="0.24"
+              strokeOpacity="0.3"
               strokeWidth="1"
               strokeDasharray="1 6"
               style={{ animationDuration: "20s", animationDirection: "reverse" }}
@@ -2050,7 +2125,7 @@ export function HeroMotionGraphic() {
               className="hm-dash"
               d="M584 450 C 620 452 648 438 666 414 C 680 398 700 390 724 388"
               stroke={SHADES.pearlSoft}
-              strokeOpacity="0.28"
+              strokeOpacity="0.34"
               strokeWidth="1"
               strokeDasharray="1 5"
               style={{ animationDuration: "18s" }}
@@ -2085,7 +2160,7 @@ export function HeroMotionGraphic() {
                   ry="36"
                   fill="none"
                   stroke={SHADES.pearlSoft}
-                  strokeOpacity="0.2"
+                  strokeOpacity="0.26"
                   strokeWidth="0.9"
                   strokeDasharray="2 6"
                 />
@@ -2096,7 +2171,7 @@ export function HeroMotionGraphic() {
                   ry="48"
                   fill="none"
                   stroke={SHADES.silverSoft}
-                  strokeOpacity="0.14"
+                  strokeOpacity="0.2"
                   strokeWidth="0.9"
                   strokeDasharray="20 14 2 14"
                 />
@@ -2104,7 +2179,7 @@ export function HeroMotionGraphic() {
               <circle
                 r="28"
                 fill="none"
-                stroke={SHADES.pearlSoft}
+                stroke={SHADES.silver}
                 strokeOpacity="0.26"
                 strokeWidth="0.9"
                 strokeDasharray="2 5"
@@ -2115,7 +2190,7 @@ export function HeroMotionGraphic() {
                 r="10"
                 fill="none"
                 stroke={SHADES.silverSoft}
-                strokeOpacity="0.3"
+                strokeOpacity="0.4"
                 strokeWidth="0.9"
                 className="hm-ring-pulse"
               />
@@ -2128,8 +2203,8 @@ export function HeroMotionGraphic() {
                   faceRefs.current[index] = node;
                 }}
                 points={INITIAL_TETRA.faces[index] ?? ""}
-                fill={index % 2 === 0 ? "#e6dfd5" : "#cbd3cf"}
-                fillOpacity={index === 1 ? 0.07 : 0.04}
+                fill={index % 2 === 0 ? ACTIVITY.level2 : ACTIVITY.level1}
+                fillOpacity={index === 1 ? 0.09 : 0.055}
               />
             ))}
 
@@ -2209,8 +2284,8 @@ export function HeroMotionGraphic() {
                     cx={vertex.x}
                     cy={vertex.y}
                     r="8"
-                    fill={index % 2 === 0 ? "#efe9e1" : "#d6dedb"}
-                    opacity="0.14"
+                    fill={index % 2 === 0 ? ACTIVITY.accent : ACTIVITY.level3}
+                    opacity="0.16"
                   />
                   <circle
                     ref={(node) => {
@@ -2219,7 +2294,7 @@ export function HeroMotionGraphic() {
                     cx={vertex.x}
                     cy={vertex.y}
                     r="3"
-                    fill={index % 2 === 0 ? "#fbf9f5" : "#eef3f1"}
+                    fill={index % 2 === 0 ? ACTIVITY.ink : ACTIVITY.level4}
                   />
                 </g>
               ))}
@@ -2235,7 +2310,7 @@ export function HeroMotionGraphic() {
                   cx={pulse.x}
                   cy={pulse.y}
                   r="2.2"
-                  fill="#ffffff"
+                  fill={ACTIVITY.ink}
                   filter="url(#hm-glow-dot)"
                 />
               ))}
@@ -2274,7 +2349,7 @@ export function HeroMotionGraphic() {
               d={`M${mark.x - 3.5} ${mark.y} H${mark.x + 3.5} M${mark.x} ${mark.y - 3.5} V${mark.y + 3.5}`}
               fill="none"
               stroke={SHADES.pearlSoft}
-              strokeOpacity="0.26"
+              strokeOpacity="0.34"
               strokeWidth="0.9"
             />
           ))}
