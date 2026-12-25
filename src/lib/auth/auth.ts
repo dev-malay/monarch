@@ -8,17 +8,27 @@ import { sendEmail } from "@/lib/email";
 import {
   authSecretForClient,
   getEnv,
-  isGithubOAuthConfigured,
 } from "@/lib/env";
 
 function socialProviders() {
-  if (!isGithubOAuthConfigured()) return {};
   const env = getEnv();
   return {
-    github: {
-      clientId: env.GITHUB_CLIENT_ID!,
-      clientSecret: env.GITHUB_CLIENT_SECRET!,
-    },
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {}),
+    ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? {
+          github: {
+            clientId: env.GITHUB_CLIENT_ID,
+            clientSecret: env.GITHUB_CLIENT_SECRET,
+          },
+        }
+      : {}),
   };
 }
 
@@ -66,7 +76,7 @@ function createAuth() {
     account: {
       accountLinking: {
         enabled: true,
-        trustedProviders: ["github"],
+        trustedProviders: ["google", "github"],
       },
     },
     user: {

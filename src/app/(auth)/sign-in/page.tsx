@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/auth/auth-forms";
 import { getSession } from "@/lib/auth/session";
-import { isGithubOAuthConfigured } from "@/lib/env";
+import { isGithubOAuthConfigured, isGoogleOAuthConfigured } from "@/lib/env";
 import { safeRedirectPath } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -29,10 +29,13 @@ export default async function SignInPage({
   const notice =
     first(params.reset) === "1"
       ? "Password updated. Sign in with your new password."
-      : undefined;
+      : first(params.error)
+        ? "We could not complete that sign-in. Please try again or use your email and password."
+        : undefined;
 
   return (
     <SignInForm
+      googleEnabled={isGoogleOAuthConfigured()}
       githubEnabled={isGithubOAuthConfigured()}
       next={next}
       notice={notice}

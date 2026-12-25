@@ -23,6 +23,94 @@ function FormError({ message }: { message: string | null }) {
   return <InlineAlert message={message} />;
 }
 
+type SocialProvider = "google" | "github";
+
+function GoogleIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+    </svg>
+  );
+}
+
+function SocialAuthButtons({
+  googleEnabled,
+  githubEnabled,
+  next,
+  errorCallbackURL,
+  onError,
+}: {
+  googleEnabled: boolean;
+  githubEnabled: boolean;
+  next: string;
+  errorCallbackURL: string;
+  onError: (message: string | null) => void;
+}) {
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
+
+  if (!googleEnabled && !githubEnabled) return null;
+
+  async function continueWith(provider: SocialProvider) {
+    const label = provider === "google" ? "Google" : "GitHub";
+    onError(null);
+    setPendingProvider(provider);
+    try {
+      const result = await authClient.signIn.social({
+        provider,
+        callbackURL: safeRedirectPath(next),
+        errorCallbackURL,
+      });
+      if (result?.error) {
+        setPendingProvider(null);
+        onError(result.error.message ?? `Could not continue with ${label}.`);
+      }
+    } catch {
+      setPendingProvider(null);
+      onError(`Could not start ${label} sign-in. Check your connection and try again.`);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2.5">
+        {googleEnabled ? (
+          <button
+            type="button"
+            disabled={pendingProvider !== null}
+            className="btn w-full justify-center"
+            onClick={() => continueWith("google")}
+          >
+            <GoogleIcon size={15} />{" "}
+            {pendingProvider === "google" ? "Opening Google…" : "Continue with Google"}
+          </button>
+        ) : null}
+        {githubEnabled ? (
+          <button
+            type="button"
+            disabled={pendingProvider !== null}
+            className="btn w-full justify-center"
+            onClick={() => continueWith("github")}
+          >
+            <Code2 size={15} />{" "}
+            {pendingProvider === "github" ? "Opening GitHub…" : "Continue with GitHub"}
+          </button>
+        ) : null}
+      </div>
+      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-muted">
+        <span className="h-px flex-1 bg-line" /> or email{" "}
+        <span className="h-px flex-1 bg-line" />
+      </div>
+    </div>
+  );
+}
+
 function PasswordInput({
   id,
   autoComplete,
@@ -58,17 +146,18 @@ function PasswordInput({
 }
 
 export function SignInForm({
+  googleEnabled,
   githubEnabled,
   next,
   notice,
 }: {
+  googleEnabled: boolean;
   githubEnabled: boolean;
   next: string;
   notice?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(notice ?? null);
-  const [githubPending, setGithubPending] = useState(false);
   const {
     register,
     handleSubmit,
@@ -103,33 +192,13 @@ export function SignInForm({
       </p>
 
       <div className="mt-6 space-y-4">
-        {githubEnabled ? (
-          <>
-            <button
-              type="button"
-              disabled={githubPending}
-              className="btn w-full justify-center"
-              onClick={async () => {
-                setError(null);
-                setGithubPending(true);
-                const result = await authClient.signIn.social({
-                  provider: "github",
-                  callbackURL: safeRedirectPath(next),
-                });
-                if (result?.error) {
-                  setGithubPending(false);
-                  setError(result.error.message ?? "GitHub sign-in failed.");
-                }
-              }}
-            >
-              <Code2 size={15} /> {githubPending ? "Opening GitHub…" : "Continue with GitHub"}
-            </button>
-            <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-muted">
-              <span className="h-px flex-1 bg-line" /> or email{" "}
-              <span className="h-px flex-1 bg-line" />
-            </div>
-          </>
-        ) : null}
+        <SocialAuthButtons
+          googleEnabled={googleEnabled}
+          githubEnabled={githubEnabled}
+          next={next}
+          errorCallbackURL={`/sign-in${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
+          onError={setError}
+        />
 
         <FormError message={error} />
 
@@ -189,9 +258,19 @@ export function SignInForm({
   );
 }
 
-export function SignUpForm({ next }: { next: string }) {
+export function SignUpForm({
+  googleEnabled,
+  githubEnabled,
+  next,
+  notice,
+}: {
+  googleEnabled: boolean;
+  githubEnabled: boolean;
+  next: string;
+  notice?: string;
+}) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(notice ?? null);
   const {
     register,
     handleSubmit,
@@ -225,55 +304,64 @@ export function SignUpForm({ next }: { next: string }) {
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Free. Accounts exist to save bookmarks, collections, and progress.
       </p>
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-3.5" noValidate>
+      <div className="mt-6 space-y-4">
+        <SocialAuthButtons
+          googleEnabled={googleEnabled}
+          githubEnabled={githubEnabled}
+          next={next}
+          errorCallbackURL={`/sign-up${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
+          onError={setError}
+        />
         <FormError message={error} />
-        <div>
-          <label htmlFor="name" className="label">
-            Name
-          </label>
-          <input
-            id="name"
-            autoComplete="name"
-            placeholder="Your name"
-            className="input"
-            aria-invalid={Boolean(errors.name)}
-            {...register("name")}
-          />
-          {errors.name ? <p className="field-error">{errors.name.message}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="email" className="label">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            className="input"
-            aria-invalid={Boolean(errors.email)}
-            {...register("email")}
-          />
-          {errors.email ? <p className="field-error">{errors.email.message}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="password" className="label">
-            Password
-          </label>
-          <PasswordInput
-            id="password"
-            autoComplete="new-password"
-            registration={register("password")}
-          />
-          {errors.password ? (
-            <p className="field-error">{errors.password.message}</p>
-          ) : null}
-          <p className="hint mt-1">At least 8 characters.</p>
-        </div>
-        <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
-          {isSubmitting ? "Creating account…" : "Create account"}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
+          <div>
+            <label htmlFor="name" className="label">
+              Name
+            </label>
+            <input
+              id="name"
+              autoComplete="name"
+              placeholder="Your name"
+              className="input"
+              aria-invalid={Boolean(errors.name)}
+              {...register("name")}
+            />
+            {errors.name ? <p className="field-error">{errors.name.message}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="email" className="label">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="input"
+              aria-invalid={Boolean(errors.email)}
+              {...register("email")}
+            />
+            {errors.email ? <p className="field-error">{errors.email.message}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="password" className="label">
+              Password
+            </label>
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              registration={register("password")}
+            />
+            {errors.password ? (
+              <p className="field-error">{errors.password.message}</p>
+            ) : null}
+            <p className="hint mt-1">At least 8 characters.</p>
+          </div>
+          <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
+            {isSubmitting ? "Creating account…" : "Create account"}
+          </button>
+        </form>
+      </div>
       <p className="mt-6 text-center text-xs text-muted">
         Already have an account?{" "}
         <Link

@@ -14,7 +14,7 @@ export const seedFaqs: SeedFaq[] = [
   {
     question: "Do I need an account?",
     answer:
-      "You can browse Monarch without an account. An account is required to bookmark resources, create collections, mark topics complete, and keep roadmap progress; you can sign up with an email address and password, or with GitHub where that option is configured.",
+      "You can browse Monarch without an account. An account is required to bookmark resources, create collections, mark topics complete, and keep roadmap progress; you can sign up with an email address and password, or with Google or GitHub where those options are configured.",
   },
   {
     question: "How do bookmarks and collections work?",

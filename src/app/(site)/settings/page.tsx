@@ -12,7 +12,7 @@ import { getDb } from "@/db";
 import { account, user } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
-import { isGithubOAuthConfigured } from "@/lib/env";
+import { isGithubOAuthConfigured, isGoogleOAuthConfigured } from "@/lib/env";
 import type { LanguagePreference } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -42,7 +42,17 @@ export default async function SettingsPage() {
 
   const providers = Array.from(new Set(accounts.map((item) => item.providerId)));
   const hasPassword = providers.includes("credential");
+  const googleConnected = providers.includes("google");
   const githubConnected = providers.includes("github");
+  const connectedSocialProviders = [
+    googleConnected ? "Google" : null,
+    githubConnected ? "GitHub" : null,
+  ].filter((provider): provider is string => Boolean(provider));
+  const passwordHelp = hasPassword
+    ? "Updating your password signs out other active sessions."
+    : connectedSocialProviders.length > 0
+      ? `This account signs in with ${connectedSocialProviders.join(" and ")}, so there is no password to change here.`
+      : "This account does not have a password to change here.";
 
   return (
     <>
@@ -126,6 +136,17 @@ export default async function SettingsPage() {
                       Email and password
                     </span>
                   ) : null}
+                  {googleConnected ? (
+                    <span className="rounded border border-line px-2 py-1 text-xs text-muted">
+                      Google
+                    </span>
+                  ) : (
+                    <span className="rounded border border-dashed border-line px-2 py-1 text-xs text-muted">
+                      {isGoogleOAuthConfigured()
+                        ? "Google not connected. Sign in with Google once to connect it"
+                        : "Google OAuth is not configured on this deployment"}
+                    </span>
+                  )}
                   {githubConnected ? (
                     <span className="rounded border border-line px-2 py-1 text-xs text-muted">
                       GitHub
@@ -142,9 +163,7 @@ export default async function SettingsPage() {
               <div className="p-5">
                 <h3 className="h3">Change password</h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  {hasPassword
-                    ? "Updating your password signs out other active sessions."
-                    : "This account signs in with GitHub, so there is no password to change here."}
+                  {passwordHelp}
                 </p>
                 {hasPassword ? (
                   <div className="mt-4 max-w-xl">

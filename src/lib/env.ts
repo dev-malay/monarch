@@ -19,6 +19,8 @@ const envSchema = z.object({
     z.string().min(32).optional(),
   ),
   BETTER_AUTH_URL: optionalUrl,
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
   GITHUB_CLIENT_ID: optionalString,
   GITHUB_CLIENT_SECRET: optionalString,
   GITHUB_TOKEN: optionalString,
@@ -84,6 +86,11 @@ export function authSecretForClient() {
     throw new Error("BETTER_AUTH_SECRET is required in production.");
   }
   return "monarch-local-development-secret-change-before-deploying";
+}
+
+export function isGoogleOAuthConfigured() {
+  const env = getEnv();
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
 export function isGithubOAuthConfigured() {
