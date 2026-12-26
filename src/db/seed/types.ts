@@ -5,7 +5,7 @@ export type SeedStage =
   | "intermediate"
   | "advanced"
   | "production";
-export type SeedArticleKind = "editorial" | "comparison" | "student" | "guide";
+export type SeedArticleKind = "editorial" | "comparison" | "guide";
 
 export type SeedTopic = {
   /** Globally unique slug, prefixed with the roadmap family. */
@@ -71,4 +71,46 @@ export type SeedCollection = {
   description: string;
   /** Resource slugs from src/db/seed/resources.ts. */
   resourceSlugs: string[];
+};
+
+export type SeedAtlasFile = {
+  /** Repository-relative path, for example `src/graph.py`. */
+  path: string;
+  title: string;
+  /** Plain-English reading note: what this file is for and what to notice. */
+  summary: string;
+};
+
+export type SeedAtlasCheckpoint = {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+};
+
+export type SeedAtlasMission = {
+  title: string;
+  brief: string;
+  steps: string[];
+  deliverable: string;
+};
+
+export type SeedAtlas = {
+  slug: string;
+  title: string;
+  /** Resource slug from src/db/seed/resources.ts (must be a GitHub resource). */
+  resourceSlug: string;
+  excerpt: string;
+  /** Markdown supporting h2/h3, paragraphs, lists, links, tables, code, blockquotes. */
+  architectureMarkdown: string;
+  difficulty: SeedDifficulty;
+  estimatedMinutes: number;
+  featured?: boolean;
+  flagship?: boolean;
+  sortOrder?: number;
+  files: SeedAtlasFile[];
+  checkpoints: SeedAtlasCheckpoint[];
+  /** Topic slugs from src/db/seed/roadmaps. */
+  topicSlugs: string[];
+  mission: SeedAtlasMission;
 };

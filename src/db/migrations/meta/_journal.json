@@ -15,6 +15,13 @@
       "when": 1797748177768,
       "tag": "0001_wet_sheva_callister",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798269778753,
+      "tag": "0002_neat_amazoness",
+      "breakpoints": true
     }
   ]
 }

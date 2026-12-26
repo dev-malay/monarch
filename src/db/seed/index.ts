@@ -2,6 +2,10 @@ import { eq, inArray } from "drizzle-orm";
 import { createDatabaseClient, type Database } from "@/db";
 import {
   articles,
+  atlasCheckpoints,
+  atlasFiles,
+  atlas as atlasTable,
+  atlasTopics,
   categories,
   faqs,
   featuredCollectionResources,
@@ -21,6 +25,7 @@ import { seedCategories } from "./categories";
 import { seedResources } from "./resources";
 import { seedRoadmaps } from "./roadmaps";
 import { seedArticles } from "./articles";
+import { seedAtlas } from "./atlas";
 import { seedFaqs } from "./faqs";
 import { seedCollections } from "./collections";
 
@@ -407,6 +412,109 @@ export async function seedDatabase(existingDb?: Database) {
             published: true,
           },
         });
+    }
+
+    console.log(`Seeding ${seedAtlas.length} Atlas guides…`);
+    const topicTitlesBySlug = new Map(
+      seedRoadmaps.flatMap((roadmap) =>
+        roadmap.modules.flatMap((module) =>
+          module.topics.map((topic) => [topic.slug, topic.title] as const),
+        ),
+      ),
+    );
+    for (const atlas of seedAtlas) {
+      const atlasId = id("atlas", atlas.slug);
+      const atlasValues = {
+        slug: atlas.slug,
+        title: atlas.title,
+        resourceId: id("res", atlas.resourceSlug),
+        excerpt: atlas.excerpt,
+        architectureMarkdown: atlas.architectureMarkdown,
+        difficulty: atlas.difficulty,
+        estimatedMinutes: atlas.estimatedMinutes,
+        featured: atlas.featured ?? false,
+        flagship: atlas.flagship ?? false,
+        published: true,
+        sortOrder: atlas.sortOrder ?? 0,
+        missionTitle: atlas.mission.title,
+        missionBrief: atlas.mission.brief,
+        missionSteps: JSON.stringify(atlas.mission.steps),
+        missionDeliverable: atlas.mission.deliverable,
+        searchText: searchDocument(
+          atlas.title,
+          atlas.excerpt,
+          atlas.architectureMarkdown,
+          atlas.mission.title,
+          atlas.mission.brief,
+          atlas.mission.steps.join(" "),
+          atlas.mission.deliverable,
+          ...atlas.files.flatMap((file) => [
+            file.path,
+            file.title,
+            file.summary,
+          ]),
+          ...atlas.checkpoints.flatMap((checkpoint) => [
+            checkpoint.prompt,
+            checkpoint.explanation,
+            ...checkpoint.options,
+          ]),
+          ...atlas.topicSlugs.flatMap((topicSlug) => [
+            topicSlug,
+            topicTitlesBySlug.get(topicSlug) ?? "",
+          ]),
+        ),
+        updatedAt: now,
+      };
+      await db
+        .insert(atlasTable)
+        .values({ id: atlasId, ...atlasValues })
+        .onConflictDoUpdate({
+          target: atlasTable.id,
+          set: atlasValues,
+        });
+
+      await db
+        .delete(atlasFiles)
+        .where(eq(atlasFiles.atlasId, atlasId));
+      for (const [fileIndex, file] of atlas.files.entries()) {
+        await db.insert(atlasFiles).values({
+          id: `atlasfile_${atlas.slug}_${fileIndex}`,
+          atlasId,
+          path: file.path,
+          title: file.title,
+          summary: file.summary,
+          sortOrder: fileIndex,
+        });
+      }
+
+      await db
+        .delete(atlasCheckpoints)
+        .where(eq(atlasCheckpoints.atlasId, atlasId));
+      for (const [checkpointIndex, checkpoint] of atlas.checkpoints.entries()) {
+        await db.insert(atlasCheckpoints).values({
+          id: `atlascheckpoint_${atlas.slug}_${checkpointIndex}`,
+          atlasId,
+          prompt: checkpoint.prompt,
+          options: JSON.stringify(checkpoint.options),
+          correctIndex: checkpoint.correctIndex,
+          explanation: checkpoint.explanation,
+          sortOrder: checkpointIndex,
+        });
+      }
+
+      await db
+        .delete(atlasTopics)
+        .where(eq(atlasTopics.atlasId, atlasId));
+      for (const [topicIndex, topicSlug] of atlas.topicSlugs.entries()) {
+        await db
+          .insert(atlasTopics)
+          .values({
+            atlasId,
+            topicId: id("topic", topicSlug),
+            sortOrder: topicIndex,
+          })
+          .onConflictDoNothing();
+      }
     }
 
     console.log(`Seeding ${seedCollections.length} featured collections…`);
