@@ -7,7 +7,15 @@ import type { Database } from "@/db";
 import * as schema from "@/db/schema";
 import { arrangeRoadmapsForDisplay } from "@/config/roadmaps";
 import { seedDatabase } from "@/db/seed";
+import { seedAtlas } from "@/db/seed/atlas";
 import { seedRoadmaps } from "@/db/seed/roadmaps";
+import {
+  getAtlasBySlug,
+  getAtlasSummaryByResourceId,
+  listAtlas,
+  submitAtlasCheckpoint,
+  toggleAtlasFile,
+} from "@/services/atlas";
 import {
   addToCollection,
   createCollection,
@@ -124,6 +132,7 @@ describe("seeded catalogue", () => {
     );
     expect(counts.roadmaps).toBe(7);
     expect(counts.github).toBeGreaterThan(0);
+    expect(counts.atlas).toBe(seedAtlas.length);
   });
 
   it("groups related roadmaps into the configured homepage picks", async () => {
@@ -410,5 +419,152 @@ describe("learning progress", () => {
     expect(profile!.stats.completedTopics).toBe(0);
     expect(profile!.stats.roadmapsStarted).toBe(1);
     expect(await getProfileByUsername("missing_user")).toBeNull();
+  });
+});
+
+describe("Repo Atlas", () => {
+  const flagship = seedAtlas.find((atlas) => atlas.flagship)!;
+
+  it("lists seeded Atlas guides with the flagship first and complete structure", async () => {
+    const atlas = await listAtlas();
+    expect(atlas).toHaveLength(seedAtlas.length);
+    expect(atlas[0]?.slug).toBe(flagship.slug);
+    expect(atlas[0]?.flagship).toBe(true);
+    expect(atlas[0]?.featured).toBe(true);
+    expect(atlas[0]?.fileCount).toBe(5);
+    expect(atlas[0]?.checkpointCount).toBe(3);
+    expect(atlas[0]?.topicCount).toBeGreaterThan(0);
+    expect(atlas[0]?.progress).toBeNull();
+
+    const featured = await listAtlas({ featuredOnly: true, limit: 3 });
+    expect(featured).toHaveLength(3);
+    expect(featured.every((item) => item.featured)).toBe(true);
+
+    const detail = await getAtlasBySlug(flagship.slug);
+    expect(detail).not.toBeNull();
+    expect(detail!.atlas.title).toBe(flagship.title);
+    expect(detail!.files.map((file) => file.path)).toEqual(
+      flagship.files.map((file) => file.path),
+    );
+    expect(detail!.files.every((file) => file.githubUrl?.startsWith("https://github.com/"))).toBe(
+      true,
+    );
+    expect(detail!.checkpoints.map((checkpoint) => checkpoint.correctIndex)).toEqual(
+      flagship.checkpoints.map((checkpoint) => checkpoint.correctIndex),
+    );
+    expect(detail!.mission.steps).toEqual(flagship.mission.steps);
+    expect(detail!.topics).toHaveLength(flagship.topicSlugs.length);
+    expect(detail!.progress.completed).toBe(false);
+    expect(detail!.progress.started).toBe(false);
+
+    const summary = await getAtlasSummaryByResourceId(detail!.resource.id);
+    expect(summary?.slug).toBe(flagship.slug);
+    expect(await getAtlasSummaryByResourceId("res_missing")).toBeNull();
+    expect(await getAtlasBySlug("missing-atlas")).toBeNull();
+  });
+
+  it("persists file checks and checkpoint answers per user and auto-completes", async () => {
+    const detail = await getAtlasBySlug(flagship.slug, userA);
+    expect(detail).not.toBeNull();
+    const firstFile = detail!.files[0]!;
+    const checkpoints = detail!.checkpoints;
+
+    await expect(
+      toggleAtlasFile(userA, "missing_file", true),
+    ).rejects.toThrow("Atlas file not found");
+    await expect(
+      submitAtlasCheckpoint(userA, checkpoints[0]!.id, 99),
+    ).rejects.toThrow("Invalid checkpoint answer");
+
+    const checked = await toggleAtlasFile(userA, firstFile!.id, true);
+    expect(checked.progress.checkedFiles).toBe(1);
+    expect(checked.progress.started).toBe(true);
+    expect(checked.progress.completed).toBe(false);
+
+    const afterCheck = await getAtlasBySlug(flagship.slug, userA);
+    expect(
+      afterCheck!.files.find((file) => file.id === firstFile!.id)?.checked,
+    ).toBe(true);
+    expect(afterCheck!.progress.checkedFiles).toBe(1);
+
+    const otherUser = await getAtlasBySlug(flagship.slug, userB);
+    expect(
+      otherUser!.files.find((file) => file.id === firstFile!.id)?.checked,
+    ).toBe(false);
+    expect(otherUser!.progress.started).toBe(false);
+
+    const unchecked = await toggleAtlasFile(userA, firstFile!.id, false);
+    expect(unchecked.progress.checkedFiles).toBe(0);
+    expect(unchecked.progress.started).toBe(false);
+
+    for (const file of detail!.files) {
+      await toggleAtlasFile(userA, file.id, true);
+    }
+
+    const firstCheckpoint = checkpoints[0]!;
+    const wrongIndex =
+      (firstCheckpoint.correctIndex + 1) % firstCheckpoint.options.length;
+    const wrong = await submitAtlasCheckpoint(
+      userA,
+      firstCheckpoint.id,
+      wrongIndex,
+    );
+    expect(wrong.correct).toBe(false);
+    expect(wrong.progress.correctCheckpoints).toBe(0);
+    expect(wrong.progress.answeredCheckpoints).toBe(1);
+    expect(wrong.progress.completed).toBe(false);
+
+    const right = await submitAtlasCheckpoint(
+      userA,
+      firstCheckpoint.id,
+      firstCheckpoint.correctIndex,
+    );
+    expect(right.correct).toBe(true);
+    expect(right.progress.correctCheckpoints).toBe(1);
+    expect(right.progress.answeredCheckpoints).toBe(1);
+    expect(right.progress.completed).toBe(false);
+
+    await submitAtlasCheckpoint(
+      userA,
+      checkpoints[1]!.id,
+      checkpoints[1]!.correctIndex,
+    );
+    const final = await submitAtlasCheckpoint(
+      userA,
+      checkpoints[2]!.id,
+      checkpoints[2]!.correctIndex,
+    );
+    expect(final.correct).toBe(true);
+    expect(final.progress.checkedFiles).toBe(5);
+    expect(final.progress.correctCheckpoints).toBe(3);
+    expect(final.progress.percent).toBe(100);
+    expect(final.progress.completed).toBe(true);
+
+    const completed = await getAtlasBySlug(flagship.slug, userA);
+    expect(completed!.progress.completed).toBe(true);
+    expect(completed!.files.every((file) => file.checked)).toBe(true);
+    expect(
+      completed!.checkpoints.every((checkpoint) => checkpoint.correct === true),
+    ).toBe(true);
+
+    const otherUserAgain = await getAtlasBySlug(flagship.slug, userB);
+    expect(otherUserAgain!.progress.completed).toBe(false);
+    expect(otherUserAgain!.progress.checkedFiles).toBe(0);
+    expect(otherUserAgain!.progress.answeredCheckpoints).toBe(0);
+
+    const listForUser = await listAtlas({}, userA);
+    expect(
+      listForUser.find((item) => item.slug === flagship.slug)?.progress
+        ?.completed,
+    ).toBe(true);
+    const listForOther = await listAtlas({}, userB);
+    expect(
+      listForOther.find((item) => item.slug === flagship.slug)?.progress
+        ?.completed,
+    ).toBe(false);
+
+    const reopened = await toggleAtlasFile(userA, firstFile!.id, false);
+    expect(reopened.progress.completed).toBe(false);
+    expect(reopened.progress.checkedFiles).toBe(4);
   });
 });

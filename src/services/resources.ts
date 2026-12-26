@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   articles,
+  atlas,
   bookmarks,
   categories,
   resourceTags,
@@ -328,6 +329,7 @@ export async function getResourceCounts() {
     roadmapRows,
     topicRows,
     articleRows,
+    atlasRows,
   ] = await Promise.all([
     db
       .select({ type: resources.type, count: sql<number>`count(*)::int` })
@@ -344,6 +346,10 @@ export async function getResourceCounts() {
       .select({ count: sql<number>`count(*)::int` })
       .from(articles)
       .where(eq(articles.published, true)),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(atlas)
+      .where(eq(atlas.published, true)),
   ]);
 
   const byType = Object.fromEntries(
@@ -359,6 +365,7 @@ export async function getResourceCounts() {
     courses: byType.course ?? 0,
     papers: byType.research_paper ?? 0,
     articles: articleRows[0]?.count ?? 0,
+    atlas: atlasRows[0]?.count ?? 0,
     byType,
   };
 }
