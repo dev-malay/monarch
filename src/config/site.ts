@@ -11,13 +11,13 @@ export const primaryNav = [
   { href: "/roadmaps", label: "Roadmaps" },
   { href: "/library", label: "Library" },
   { href: "/github", label: "GitHub" },
+  { href: "/atlas", label: "Atlas" },
   { href: "/videos", label: "Videos" },
 ] as const;
 
 export const secondaryNav = [
   { href: "/blog", label: "Field notes" },
   { href: "/compare", label: "Comparisons" },
-  { href: "/students", label: "Students" },
   { href: "/faq", label: "FAQ & support" },
 ] as const;
 
@@ -28,13 +28,13 @@ export const footerGroups = [
       { href: "/roadmaps", label: "Learning roadmaps" },
       { href: "/library", label: "Resource library" },
       { href: "/videos", label: "Videos & guides" },
-      { href: "/students", label: "Student hub" },
     ],
   },
   {
     title: "Discover",
     links: [
       { href: "/github", label: "GitHub repositories" },
+      { href: "/atlas", label: "Repo Atlas" },
       { href: "/blog", label: "Field notes" },
       { href: "/compare", label: "Comparisons" },
     ],

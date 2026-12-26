@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   ArrowRight,
   Handshake,
   HelpCircle,
   Library,
   MessageSquareQuote,
+  Microscope,
   PenLine,
 } from "lucide-react";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { getDb } from "@/db";
 import {
   articles,
+  atlas,
   faqs,
   resources,
   sponsors,
@@ -34,6 +36,8 @@ export default async function AdminDashboardPage() {
     pendingRows,
     sponsorRows,
     featuredRows,
+    atlasRows,
+    publishedAtlasRows,
   ] = await Promise.all([
     db.select({ count: sql<number>`count(*)::int` }).from(resources),
     db.select({ count: sql<number>`count(*)::int` }).from(articles),
@@ -48,6 +52,11 @@ export default async function AdminDashboardPage() {
       .select({ count: sql<number>`count(*)::int` })
       .from(resources)
       .where(sql`${resources.featured} = true`),
+    db.select({ count: sql<number>`count(*)::int` }).from(atlas),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(atlas)
+      .where(eq(atlas.published, true)),
   ]);
 
   const cards = [
@@ -59,10 +68,17 @@ export default async function AdminDashboardPage() {
       icon: Library,
     },
     {
+      href: "/admin/atlas",
+      label: "Atlas",
+      value: atlasRows[0]?.count ?? 0,
+      note: `${publishedAtlasRows[0]?.count ?? 0} published`,
+      icon: Microscope,
+    },
+    {
       href: "/admin/articles",
       label: "Field notes",
       value: articleRows[0]?.count ?? 0,
-      note: "Editorial, comparisons, student guides",
+      note: "Editorial, comparisons, guides",
       icon: PenLine,
     },
     {

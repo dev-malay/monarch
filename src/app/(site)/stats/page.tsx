@@ -30,11 +30,12 @@ export default async function StatsPage() {
         description="These are live counts from the content database, not marketing numbers. We do not publish visitor counts, completion rates, salaries, or outcome claims."
       />
       <div className="shell-wide py-10 md:py-14">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line md:grid-cols-5">
           {[
             { value: counts.roadmaps, label: "Roadmaps" },
             { value: counts.topics, label: "Topics" },
             { value: counts.resources, label: "Resources" },
+            { value: counts.atlas, label: "Repo Atlas" },
             { value: counts.articles, label: "Field notes" },
           ].map((stat) => (
             <div key={stat.label} className="bg-card p-5">

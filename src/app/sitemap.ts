@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { eq, asc, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { articles, resources, roadmaps, topics, user } from "@/db/schema";
+import { articles, atlas, resources, roadmaps, topics, user } from "@/db/schema";
 import { roadmapGroups } from "@/config/roadmaps";
 import { site } from "@/config/site";
 import { seedCollections } from "@/db/seed/collections";
@@ -13,10 +13,10 @@ const staticRoutes = [
   "/roadmaps",
   "/library",
   "/github",
+  "/atlas",
   "/videos",
   "/blog",
   "/compare",
-  "/students",
   "/faq",
   "/support",
   "/testimonials",
@@ -26,32 +26,50 @@ const staticRoutes = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = getDb();
-  const [roadmapRows, topicRows, resourceRows, articleRows, profileRows] =
-    await Promise.all([
-      db
-        .select({ slug: roadmaps.slug, updatedAt: roadmaps.updatedAt })
-        .from(roadmaps)
-        .where(eq(roadmaps.published, true))
-        .orderBy(asc(roadmaps.sortOrder)),
-      db.select({ slug: topics.slug }).from(topics),
-      db
-        .select({ slug: resources.slug, type: resources.type, updatedAt: resources.updatedAt })
-        .from(resources)
-        .where(eq(resources.published, true)),
-      db
-        .select({ slug: articles.slug, updatedAt: articles.updatedAt })
-        .from(articles)
-        .where(eq(articles.published, true)),
-      db
-        .select({ username: user.username })
-        .from(user)
-        .where(isNotNull(user.username)),
-    ]);
+  const [
+    roadmapRows,
+    topicRows,
+    resourceRows,
+    articleRows,
+    atlasRows,
+    profileRows,
+  ] = await Promise.all([
+    db
+      .select({ slug: roadmaps.slug, updatedAt: roadmaps.updatedAt })
+      .from(roadmaps)
+      .where(eq(roadmaps.published, true))
+      .orderBy(asc(roadmaps.sortOrder)),
+    db.select({ slug: topics.slug }).from(topics),
+    db
+      .select({ slug: resources.slug, type: resources.type, updatedAt: resources.updatedAt })
+      .from(resources)
+      .where(eq(resources.published, true)),
+    db
+      .select({ slug: articles.slug, updatedAt: articles.updatedAt })
+      .from(articles)
+      .where(eq(articles.published, true)),
+    db
+      .select({ slug: atlas.slug, updatedAt: atlas.updatedAt })
+      .from(atlas)
+      .where(eq(atlas.published, true)),
+    db
+      .select({ username: user.username })
+      .from(user)
+      .where(isNotNull(user.username)),
+  ]);
 
   const entries: MetadataRoute.Sitemap = staticRoutes.map((path) => ({
     url: `${site.url}${path}`,
-    changeFrequency: path === "" || path === "/library" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path === "/roadmaps" || path === "/library" ? 0.9 : 0.6,
+    changeFrequency:
+      path === "" || path === "/library" || path === "/atlas"
+        ? "weekly"
+        : "monthly",
+    priority:
+      path === ""
+        ? 1
+        : path === "/roadmaps" || path === "/library" || path === "/atlas"
+          ? 0.9
+          : 0.6,
   }));
 
   for (const roadmap of roadmapRows) {
@@ -99,6 +117,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: article.updatedAt,
       changeFrequency: "monthly",
       priority: 0.6,
+    });
+  }
+  for (const atlas of atlasRows) {
+    entries.push({
+      url: `${site.url}/atlas/${atlas.slug}`,
+      lastModified: atlas.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.8,
     });
   }
   for (const profile of profileRows) {
