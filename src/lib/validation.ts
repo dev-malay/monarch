@@ -112,13 +112,90 @@ export const adminArticleSchema = z.object({
     .or(z.literal("")),
   excerpt: z.string().trim().min(12).max(400),
   content: z.string().trim().min(100),
-  kind: z.enum(["editorial", "comparison", "student", "guide"]),
+  kind: z.enum(["editorial", "comparison", "guide"]),
   category: z.string().trim().min(2).max(80),
   tags: z.string().trim().max(300).optional(),
   readingMinutes: z.coerce.number().int().min(1).max(180),
   featured: z.boolean().optional(),
   published: z.boolean().optional(),
 });
+
+export const adminAtlasFileSchema = z.object({
+  path: z.string().trim().min(3).max(300),
+  title: z.string().trim().min(3).max(160),
+  summary: z.string().trim().min(12).max(800),
+});
+
+export const adminAtlasCheckpointSchema = z
+  .object({
+    prompt: z.string().trim().min(10).max(500),
+    options: z.array(z.string().trim().min(1).max(260)).min(2).max(6),
+    correctIndex: z.coerce.number().int().min(0).max(5),
+    explanation: z.string().trim().min(12).max(900),
+  })
+  .superRefine((checkpoint, ctx) => {
+    if (checkpoint.correctIndex >= checkpoint.options.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Correct answer must match one of the listed options.",
+        path: ["correctIndex"],
+      });
+    }
+  });
+
+export const adminAtlasSchema = z
+  .object({
+    title: z.string().trim().min(4).max(180),
+    slug: z
+      .string()
+      .trim()
+      .max(140)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase URL slug")
+      .optional()
+      .or(z.literal("")),
+    resourceId: z.string().trim().min(1).max(200),
+    excerpt: z.string().trim().min(16).max(500),
+    architectureMarkdown: z.string().trim().min(100).max(30000),
+    difficulty: z.enum(difficultyValues),
+    estimatedMinutes: z.coerce.number().int().min(1).max(600),
+    sortOrder: z.coerce.number().int().min(0).max(999).optional(),
+    featured: z.boolean().optional(),
+    flagship: z.boolean().optional(),
+    published: z.boolean().optional(),
+    missionTitle: z.string().trim().min(4).max(180),
+    missionBrief: z.string().trim().min(16).max(1000),
+    missionSteps: z.array(z.string().trim().min(4).max(500)).min(1).max(10),
+    missionDeliverable: z.string().trim().min(8).max(1000),
+    files: z.array(adminAtlasFileSchema).length(5, "Provide exactly five ordered files."),
+    checkpoints: z
+      .array(adminAtlasCheckpointSchema)
+      .length(3, "Provide exactly three checkpoints."),
+    topicSlugs: z.array(z.string().trim().min(1).max(140)).min(1).max(12),
+  })
+  .superRefine((data, ctx) => {
+    const paths = new Set<string>();
+    data.files.forEach((file, index) => {
+      if (paths.has(file.path)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Each reading path file needs a unique path.",
+          path: ["files", index, "path"],
+        });
+      }
+      paths.add(file.path);
+    });
+    const topics = new Set<string>();
+    data.topicSlugs.forEach((slug, index) => {
+      if (topics.has(slug)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Each linked topic can only appear once.",
+          path: ["topicSlugs", index],
+        });
+      }
+      topics.add(slug);
+    });
+  });
 
 export const adminFaqSchema = z.object({
   question: z.string().trim().min(6).max(240),
@@ -150,5 +227,6 @@ export const requiredString = (max = 160) =>
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type AdminResourceInput = z.infer<typeof adminResourceSchema>;
 export type AdminArticleInput = z.infer<typeof adminArticleSchema>;
+export type AdminAtlasInput = z.infer<typeof adminAtlasSchema>;
 export type AdminFaqInput = z.infer<typeof adminFaqSchema>;
 export type AdminSponsorInput = z.infer<typeof adminSponsorSchema>;
