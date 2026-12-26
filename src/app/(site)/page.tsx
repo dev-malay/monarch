@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AtlasCard } from "@/components/atlas/atlas-card";
 import { HeroMotionGraphic } from "@/components/home/hero-motion-graphic";
 import { SearchInput } from "@/components/layout/search-input";
 import { RoadmapCard } from "@/components/roadmaps/roadmap-card";
@@ -8,6 +9,7 @@ import { SectionHeading } from "@/components/ui/page-header";
 import { ScrollToButton } from "@/components/ui/scroll-to-button";
 import { arrangeRoadmapsForDisplay } from "@/config/roadmaps";
 import { getSession } from "@/lib/auth/session";
+import { listAtlas } from "@/services/atlas";
 import { getRoadmapProgressMap } from "@/services/progress";
 import { getResourceCounts } from "@/services/resources";
 import { listRoadmaps } from "@/services/roadmaps";
@@ -22,9 +24,12 @@ export default async function HomePage() {
   ]);
 
   const displayItems = arrangeRoadmapsForDisplay(roadmaps);
-  const progressBySlug: Map<string, Progress> = session
-    ? await getRoadmapProgressMap(session.user.id, roadmaps)
-    : new Map();
+  const [progressBySlug, featuredAtlas] = await Promise.all([
+    session
+      ? getRoadmapProgressMap(session.user.id, roadmaps)
+      : Promise.resolve(new Map<string, Progress>()),
+    listAtlas({ featuredOnly: true, limit: 3 }, session?.user.id),
+  ]);
   const readingHours = Math.round(
     roadmaps.reduce((sum, roadmap) => sum + roadmap.totalMinutes, 0) / 60,
   );
@@ -130,6 +135,24 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {featuredAtlas.length > 0 ? (
+        <section className="border-t border-line">
+          <div className="shell-wide py-14 md:py-18">
+            <SectionHeading
+              title="Repo Atlas"
+              description="Guided tours through real AI codebases. Start with the architecture, read five files in order, test your model with checkpoints, then try a small build mission."
+              href="/atlas"
+              hrefLabel="All Atlas guides"
+            />
+            <div className="grid gap-3 md:grid-cols-3">
+              {featuredAtlas.map((atlas, index) => (
+                <AtlasCard key={atlas.id} atlas={atlas} index={index} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section id="principles" className="scroll-mt-16 border-t border-line">
         <div className="shell-wide grid gap-10 py-14 md:grid-cols-3 md:py-18">

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   ExternalLink,
   Code2,
   Layers3,
+  Microscope,
   Star,
   Video,
 } from "lucide-react";
@@ -19,9 +21,11 @@ import {
   compactNumber,
   difficultyLabel,
   formatDate,
+  formatMinutes,
   typeLabel,
 } from "@/lib/format";
 import { youtubeIdFromUrl } from "@/lib/utils";
+import { getAtlasSummaryByResourceId } from "@/services/atlas";
 import { getCollectionPickerData, isBookmarked } from "@/services/bookmarks";
 import { getResourceBySlug } from "@/services/resources";
 
@@ -45,6 +49,11 @@ export async function ResourceDetailView({
         isBookmarked(session.user.id, data.resource.id),
       ])
     : [[], false];
+
+  const atlas =
+    data.resource.type === "github"
+      ? await getAtlasSummaryByResourceId(data.resource.id)
+      : null;
 
   const resource = { ...data.resource, bookmarked };
   const youtubeId =
@@ -204,6 +213,30 @@ export async function ResourceDetailView({
                 </p>
               </div>
             </section>
+
+            {atlas ? (
+              <section className="mt-9 rounded-[10px] border border-[#43549b] bg-card p-5">
+                <p className="eyebrow flex items-center gap-2">
+                  <Microscope size={13} /> Repo Atlas available
+                </p>
+                <h2 className="h3 mt-2 text-white">{atlas.title}</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+                  {atlas.excerpt}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                  <span className="text-xs text-muted">
+                    {difficultyLabel(atlas.difficulty)} ·{" "}
+                    {formatMinutes(atlas.estimatedMinutes)}
+                  </span>
+                  <Link
+                    href={`/atlas/${atlas.slug}`}
+                    className="btn btn-primary btn-sm"
+                  >
+                    Open the Atlas <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </section>
+            ) : null}
 
             {data.relatedTopics.length > 0 ? (
               <section className="mt-9 border-t border-line pt-6">

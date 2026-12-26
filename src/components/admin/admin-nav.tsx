@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Library,
   MessageSquareQuote,
+  Microscope,
   PenLine,
   ShieldCheck,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/resources", label: "Resources", icon: Library },
+  { href: "/admin/atlas", label: "Atlas", icon: Microscope },
   { href: "/admin/articles", label: "Field notes", icon: PenLine },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },

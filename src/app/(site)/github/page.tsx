@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { Code2, Search, Star } from "lucide-react";
+import { ArrowUpRight, Code2, Microscope, Search, Star } from "lucide-react";
+import { repoLabel } from "@/components/atlas/atlas-card";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -9,6 +10,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ResourceGrid } from "@/components/resources/resource-grid";
 import { getSession } from "@/lib/auth/session";
 import { refreshStaleGithubResources } from "@/lib/github";
+import { formatMinutes } from "@/lib/format";
+import { listAtlas } from "@/services/atlas";
 import { getGithubLanguages, listResources } from "@/services/resources";
 
 export const metadata: Metadata = {
@@ -38,6 +41,11 @@ export default async function GithubPage({
     getSession(),
     getGithubLanguages(),
   ]);
+
+  const featuredAtlas = await listAtlas(
+    { featuredOnly: true, limit: 3 },
+    session?.user.id,
+  );
 
   const result = await listResources(
     {
@@ -75,6 +83,51 @@ export default async function GithubPage({
           </div>
         }
       />
+      {featuredAtlas.length > 0 ? (
+        <section className="border-b border-line bg-card">
+          <div className="shell-wide py-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="eyebrow flex items-center gap-2">
+                  <Microscope size={13} /> Repo Atlas
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                  Guided tours through the code behind selected repositories:
+                  architecture first, five files in order, checkpoints, and a
+                  small build mission.
+                </p>
+              </div>
+              <Link href="/atlas" className="btn btn-sm shrink-0">
+                All Atlas guides <ArrowUpRight size={13} />
+              </Link>
+            </div>
+            <div className="mt-4 grid gap-2 md:grid-cols-3">
+              {featuredAtlas.map((atlas) => (
+                <Link
+                  key={atlas.id}
+                  href={`/atlas/${atlas.slug}`}
+                  className="group flex items-start justify-between gap-3 rounded-lg border border-line bg-black px-3.5 py-3 transition-colors hover:border-accent-deep"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm text-white transition-colors group-hover:text-accent">
+                      {atlas.title}
+                    </span>
+                    <span className="mt-1 block truncate text-xs text-muted">
+                      {repoLabel(atlas.resource)} ·{" "}
+                      {formatMinutes(atlas.estimatedMinutes)}
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    size={13}
+                    className="mt-0.5 shrink-0 text-muted transition-colors group-hover:text-accent"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <div className="shell-wide py-8 md:py-10">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <form action="/github" className="flex w-full max-w-md gap-2">
