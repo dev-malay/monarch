@@ -1,11 +1,15 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import {
   articles,
+  atlasCheckpoints,
+  atlasFiles,
+  atlas,
+  atlasTopics,
   categories,
   faqs,
   resourceTags,
@@ -13,14 +17,18 @@ import {
   sponsors,
   tags,
   testimonials,
+  topics,
+  userAtlasProgress,
 } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
 import { parseGithubUrl, searchDocument, slugify } from "@/lib/utils";
 import {
   adminArticleSchema,
+  adminAtlasSchema,
   adminFaqSchema,
   adminResourceSchema,
   adminSponsorSchema,
+  type AdminAtlasInput,
 } from "@/lib/validation";
 
 function text(formData: FormData, key: string) {
@@ -251,6 +259,292 @@ export async function deleteResourceAction(formData: FormData) {
   redirect("/admin/resources?notice=Resource deleted.");
 }
 
+async function atlasSlugTaken(slug: string, currentId?: string) {
+  const [row] = await getDb()
+    .select({ id: atlas.id })
+    .from(atlas)
+    .where(eq(atlas.slug, slug))
+    .limit(1);
+  return Boolean(row && row.id !== currentId);
+}
+
+function parseAtlasForm(formData: FormData) {
+  const files = Array.from({ length: 5 }, (_, index) => ({
+    path: text(formData, `file_${index}_path`),
+    title: text(formData, `file_${index}_title`),
+    summary: text(formData, `file_${index}_summary`),
+  }));
+  const checkpoints = Array.from({ length: 3 }, (_, index) => {
+    const options = text(formData, `checkpoint_${index}_options`)
+      .split(/\r?\n/)
+      .map((option) => option.trim())
+      .filter(Boolean);
+    const correctIndexRaw = text(formData, `checkpoint_${index}_correctIndex`);
+    const correctIndex = Number.parseInt(correctIndexRaw || "0", 10);
+    return {
+      prompt: text(formData, `checkpoint_${index}_prompt`),
+      options,
+      correctIndex: Number.isNaN(correctIndex) ? -1 : correctIndex,
+      explanation: text(formData, `checkpoint_${index}_explanation`),
+    };
+  });
+  const missionSteps = text(formData, "missionSteps")
+    .split(/\r?\n/)
+    .map((step) => step.trim())
+    .filter(Boolean);
+  const topicSlugs = formData
+    .getAll("topicSlugs")
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  return adminAtlasSchema.safeParse({
+    title: text(formData, "title"),
+    slug: text(formData, "slug"),
+    resourceId: text(formData, "resourceId"),
+    excerpt: text(formData, "excerpt"),
+    architectureMarkdown: text(formData, "architectureMarkdown"),
+    difficulty: text(formData, "difficulty"),
+    estimatedMinutes: text(formData, "estimatedMinutes"),
+    sortOrder: text(formData, "sortOrder") || undefined,
+    featured: checked(formData, "featured"),
+    flagship: checked(formData, "flagship"),
+    published: checked(formData, "published"),
+    missionTitle: text(formData, "missionTitle"),
+    missionBrief: text(formData, "missionBrief"),
+    missionSteps,
+    missionDeliverable: text(formData, "missionDeliverable"),
+    files,
+    checkpoints,
+    topicSlugs,
+  });
+}
+
+function atlasSearchText(
+  data: AdminAtlasInput,
+  linkedTopics: Array<{ slug: string; title: string }>,
+) {
+  return searchDocument(
+    data.title,
+    data.excerpt,
+    data.architectureMarkdown,
+    data.missionTitle,
+    data.missionBrief,
+    data.missionSteps.join(" "),
+    data.missionDeliverable,
+    ...data.files.flatMap((file) => [file.path, file.title, file.summary]),
+    ...data.checkpoints.flatMap((checkpoint) => [
+      checkpoint.prompt,
+      checkpoint.explanation,
+      ...checkpoint.options,
+    ]),
+    ...linkedTopics.flatMap((topic) => [topic.slug, topic.title]),
+  );
+}
+
+async function replaceAtlasChildren(
+  atlasId: string,
+  data: AdminAtlasInput,
+  linkedTopics: Array<{ id: string }>,
+) {
+  const db = getDb();
+  await db
+    .delete(userAtlasProgress)
+    .where(eq(userAtlasProgress.atlasId, atlasId));
+  await db.delete(atlasTopics).where(eq(atlasTopics.atlasId, atlasId));
+  await db.delete(atlasFiles).where(eq(atlasFiles.atlasId, atlasId));
+  await db
+    .delete(atlasCheckpoints)
+    .where(eq(atlasCheckpoints.atlasId, atlasId));
+
+  for (const [index, file] of data.files.entries()) {
+    await db.insert(atlasFiles).values({
+      id: crypto.randomUUID(),
+      atlasId,
+      path: file.path,
+      title: file.title,
+      summary: file.summary,
+      sortOrder: index,
+    });
+  }
+  for (const [index, checkpoint] of data.checkpoints.entries()) {
+    await db.insert(atlasCheckpoints).values({
+      id: crypto.randomUUID(),
+      atlasId,
+      prompt: checkpoint.prompt,
+      options: JSON.stringify(checkpoint.options),
+      correctIndex: checkpoint.correctIndex,
+      explanation: checkpoint.explanation,
+      sortOrder: index,
+    });
+  }
+  for (const [index, topic] of linkedTopics.entries()) {
+    await db.insert(atlasTopics).values({
+      atlasId,
+      topicId: topic.id,
+      sortOrder: index,
+    });
+  }
+}
+
+async function resolveAtlasLinks(data: AdminAtlasInput, failPath: string) {
+  const db = getDb();
+  const [resource] = await db
+    .select({ id: resources.id, type: resources.type })
+    .from(resources)
+    .where(eq(resources.id, data.resourceId))
+    .limit(1);
+  if (!resource) fail(failPath, "Choose an existing GitHub resource.");
+  if (resource.type !== "github") {
+    fail(failPath, "Atlas must link to a GitHub repository resource.");
+  }
+  const topicRows = await db
+    .select({ id: topics.id, slug: topics.slug, title: topics.title })
+    .from(topics)
+    .where(inArray(topics.slug, data.topicSlugs));
+  if (topicRows.length !== data.topicSlugs.length) {
+    fail(failPath, "One or more linked topics no longer exist.");
+  }
+  const bySlug = new Map(topicRows.map((row) => [row.slug, row]));
+  const orderedTopics = data.topicSlugs.map((slug) => bySlug.get(slug)!);
+  return { resource, orderedTopics };
+}
+
+export async function createAtlasAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = parseAtlasForm(formData);
+  if (!parsed.success) {
+    fail("/admin/atlas/new", parsed.error.issues[0]?.message ?? "Check the form.");
+  }
+  const data = parsed.data;
+  const slug = slugify(data.slug || data.title);
+  if (!slug) fail("/admin/atlas/new", "Could not derive a URL slug.");
+  if (await atlasSlugTaken(slug)) {
+    fail("/admin/atlas/new", "That slug is already used.");
+  }
+  const { resource, orderedTopics } = await resolveAtlasLinks(
+    data,
+    "/admin/atlas/new",
+  );
+  const flagship = Boolean(data.flagship);
+  const now = new Date();
+  const db = getDb();
+
+  try {
+    if (flagship) {
+      await db
+        .update(atlas)
+        .set({ flagship: false })
+        .where(eq(atlas.flagship, true));
+    }
+    const atlasId = crypto.randomUUID();
+    await db.insert(atlas).values({
+      id: atlasId,
+      slug,
+      title: data.title,
+      resourceId: resource.id,
+      excerpt: data.excerpt,
+      architectureMarkdown: data.architectureMarkdown,
+      difficulty: data.difficulty,
+      estimatedMinutes: data.estimatedMinutes,
+      featured: Boolean(data.featured) || flagship,
+      flagship,
+      published: Boolean(data.published),
+      sortOrder: data.sortOrder ?? 0,
+      missionTitle: data.missionTitle,
+      missionBrief: data.missionBrief,
+      missionSteps: JSON.stringify(data.missionSteps),
+      missionDeliverable: data.missionDeliverable,
+      searchText: atlasSearchText(data, orderedTopics),
+      updatedAt: now,
+    });
+    await replaceAtlasChildren(atlasId, data, orderedTopics);
+  } catch (cause) {
+    console.error("createAtlasAction", cause);
+    fail("/admin/atlas/new", "Could not create that Atlas guide.");
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/admin/atlas?notice=Atlas created.");
+}
+
+export async function updateAtlasAction(id: string, formData: FormData) {
+  await requireAdmin();
+  const db = getDb();
+  const [existing] = await db
+    .select({ id: atlas.id })
+    .from(atlas)
+    .where(eq(atlas.id, id))
+    .limit(1);
+  if (!existing) fail("/admin/atlas", "Atlas not found.");
+
+  const parsed = parseAtlasForm(formData);
+  if (!parsed.success) {
+    fail(
+      `/admin/atlas/${id}`,
+      parsed.error.issues[0]?.message ?? "Check the form.",
+    );
+  }
+  const data = parsed.data;
+  const slug = slugify(data.slug || data.title);
+  if (!slug) fail(`/admin/atlas/${id}`, "Could not derive a URL slug.");
+  if (await atlasSlugTaken(slug, id)) {
+    fail(`/admin/atlas/${id}`, "That slug is already used.");
+  }
+  const { resource, orderedTopics } = await resolveAtlasLinks(
+    data,
+    `/admin/atlas/${id}`,
+  );
+  const flagship = Boolean(data.flagship);
+
+  try {
+    if (flagship) {
+      await db
+        .update(atlas)
+        .set({ flagship: false })
+        .where(eq(atlas.flagship, true));
+    }
+    await db
+      .update(atlas)
+      .set({
+        slug,
+        title: data.title,
+        resourceId: resource.id,
+        excerpt: data.excerpt,
+        architectureMarkdown: data.architectureMarkdown,
+        difficulty: data.difficulty,
+        estimatedMinutes: data.estimatedMinutes,
+        featured: Boolean(data.featured) || flagship,
+        flagship,
+        published: Boolean(data.published),
+        sortOrder: data.sortOrder ?? 0,
+        missionTitle: data.missionTitle,
+        missionBrief: data.missionBrief,
+        missionSteps: JSON.stringify(data.missionSteps),
+        missionDeliverable: data.missionDeliverable,
+        searchText: atlasSearchText(data, orderedTopics),
+        updatedAt: new Date(),
+      })
+      .where(eq(atlas.id, id));
+    await replaceAtlasChildren(id, data, orderedTopics);
+  } catch (cause) {
+    console.error("updateAtlasAction", cause);
+    fail(`/admin/atlas/${id}`, "Could not update that Atlas guide.");
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/admin/atlas?notice=Atlas updated.");
+}
+
+export async function deleteAtlasAction(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  if (!id) redirect("/admin/atlas");
+  await getDb().delete(atlas).where(eq(atlas.id, id));
+  revalidatePath("/", "layout");
+  redirect("/admin/atlas?notice=Atlas deleted.");
+}
+
 export async function createArticleAction(formData: FormData) {
   await requireAdmin();
   const parsed = adminArticleSchema.safeParse({
@@ -279,7 +573,7 @@ export async function createArticleAction(formData: FormData) {
       title: parsed.data.title,
       excerpt: parsed.data.excerpt,
       content: parsed.data.content,
-      author: "Monarch Editorial",
+      author: "Monarch Blog",
       kind: parsed.data.kind,
       category: parsed.data.category,
       tags: parsed.data.tags || null,
